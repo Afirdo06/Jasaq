@@ -1,0 +1,230 @@
+Ringkasan Isi Folder Project: Jasaq (c:/laragon/www/Jasaq)
+
+1) Top-level (root) files
+- .gitignore
+  Mengatur file/folder mana yang diabaikan saat commit ke git.
+
+- index.html
+  Entry HTML untuk aplikasi SPA React. Menyediakan elemen #root dan memuat script utama: /src/main.tsx.
+
+- metadata.json
+  Metadata aplikasi (nama/deskripsi/capabilities) untuk kebutuhan platform (mis. AI Studio).
+
+- package.json
+  Konfigurasi Node/React.
+  - Dependencies: React, React Router, Express, Tailwind (via @tailwindcss/vite), motion/react, Recharts, lucide-react, clsx, date-fns, dotenv, dll.
+  - Scripts:
+    - npm run dev: menjalankan server dev dengan tsx server.ts
+    - npm run build: build frontend (Vite) dan bundling server (esbuild)
+    - npm start: menjalankan dist/server.cjs
+    - npm run lint: tsc --noEmit
+
+- package-lock.json
+  Lockfile npm untuk menjaga versi dependency konsisten.
+
+- README.md
+  Panduan menjalankan app lokal.
+  - npm install
+  - set GEMINI_API_KEY di .env.local
+  - npm run dev
+
+- server.ts
+  Backend mock menggunakan Express.
+  - GET /api/health: health check
+  - POST /api/auth/login: login mock
+    - admin@jasaq.com => role admin
+    - email mengandung 'seller' => role seller
+    - lainnya => role buyer
+  - GET /api/stats: stats mock
+  - Menggunakan Vite middleware mode dev agar SPA berjalan.
+
+- tsconfig.json
+  Konfigurasi TypeScript (jsx react-jsx, target ES2022, path alias @).
+
+- vite.config.ts
+  Konfigurasi Vite:
+  - plugin-react dan tailwindcss
+  - alias '@' => root workspace
+  - define process.env.GEMINI_API_KEY dari loadEnv
+  - HMR/watch bisa dimatikan memakai env DISABLE_HMR untuk stabilitas.
+
+2) Folder referensi
+- laravel_reference/
+  Berisi referensi kode backend untuk rencana implementasi Laravel:
+  - controllers_and_routes.php: contoh controller & routes
+  - database_schema.php: contoh skema database
+  Catatan: pada project saat ini backend utama berjalan di server.ts mock + localStorage.
+
+3) Folder utama aplikasi: src/
+
+3.1) Core aplikasi
+- src/main.tsx
+  Bootstrap React dan render <App />.
+
+- src/App.tsx
+  - Membuat AppContext (user, login, logout, isLoading).
+  - Mem-persist user ke localStorage key: jasaq_user.
+  - Routing via react-router-dom.
+  - Guarded routes berdasarkan role:
+    - /buyer/* => buyer
+    - /seller/* => seller
+    - /admin/* => admin
+  - Layout:
+    - Navbar dan Footer ditampilkan untuk route non admin login.
+
+- src/types.ts
+  Definisi tipe domain:
+  - UserRole: admin | seller | buyer
+  - User, Category, Service
+  - OrderStatus, Order, Payment, Review
+  - Message, ChatOffer
+  - SellerApplication, Notification
+
+- src/index.css
+  Styling global dan Tailwind theme customization.
+  Menyediakan tokens (brand color, radius, shadow) dan utility classes (.glass, .btn-primary, .card-premium, dll).
+
+3.2) Komponen UI
+- src/components/layout/Navbar.tsx
+  Navbar sticky dengan:
+  - Logo dan menu navigasi
+  - Search (desktop & mobile)
+  - Notifikasi dari localStorage jasaq_notifications (filter userId, badge unread)
+  - Link ke chat sesuai role
+  - Dropdown profil + tombol logout
+
+- src/components/layout/Footer.tsx
+  Footer berisi brand, quick links, kategori populer, dan newsletter.
+
+- src/components/ui/ServiceCard.tsx
+  Card layanan untuk listing.
+  - Link ke /services/:slug
+  - Menampilkan thumbnail, harga mulai, rating, jumlah order, waktu delivery
+  - Menampilkan info seller (avatar/nama) dari MOCK_USERS
+  - Tombol/ikon chat untuk memulai percakapan.
+
+3.3) Data mock
+- src/lib/mockData.ts
+  Berisi data:
+  - CATEGORIES: daftar kategori (slug, icon, color)
+  - MOCK_USERS: admin/seller/buyer
+  - SERVICES: daftar services mock
+  - MOCK_APPLICATIONS: daftar aplikasi seller untuk admin approval
+
+3.4) Halaman (Pages)
+
+A. Public pages: src/pages/public/
+- Home.tsx
+  Landing page:
+  - Hero dengan search bar
+  - Popular tags (menggunakan navigate ke /services?search=...)
+  - Kategori populer (menggunakan CATEGORIES)
+  - Section unggulan (menggabungkan SERVICES mock + localStorage jasaq_local_services)
+  - Cara kerja, statistik, CTA menjadi seller
+
+- BrowseServices.tsx
+  Halaman browse & filter services:
+  - Menggunakan useSearchParams (category, search, sort)
+  - Filter kategori + pencarian berdasarkan title/description/tags
+  - Menggabungkan SERVICES mock + localStorage jasaq_local_services (status active)
+  - UI: sidebar filter (kategori + UI rating/price mock), grid/list mode
+
+- ServiceDetail.tsx
+  Halaman detail jasa berdasarkan slug:
+  - Mencari service dari localStorage + SERVICES
+  - Menampilkan breadcrumb, gallery, tabs (Deskripsi, Tentang Penjual, Ulasan)
+  - Menampilkan checkout sidebar (harga, estimasi, revisi)
+  - Tombol chat untuk memesan ke /chat/:sellerId
+
+- Checkout.tsx
+  Checkout pembayaran (mock):
+  - Ambil serviceId dari params
+  - Hitung platform fee 5%
+  - Validasi notes
+  - Simulasi pembuatan order dan simpan ke localStorage jasaq_orders
+  - Redirect otomatis ke /buyer/dashboard setelah sukses
+
+- Login.tsx
+  Form login (mock):
+  - Menggunakan login(email) dari AppContext
+  - Redirect ke '/'
+
+- Register.tsx
+  Form register (simulasi):
+  - Membuat user dummy (role default buyer)
+  - Redirect ke /login
+
+B. Buyer pages: src/pages/buyer/
+- BuyerDashboard.tsx
+  Dashboard buyer:
+  - Menampilkan statistik (mock)
+  - Memuat orders dari localStorage jasaq_orders
+  - Tabel “Pesanan Terbaru”
+  - Rekomendasi services (subset SERVICES)
+  - Sidebar “Pesan Terakhir” (mock) dari MOCK_USERS role seller
+  - CTA menjadi seller: /buyer/become-seller
+
+- BecomeSeller.tsx
+  Pengajuan menjadi seller:
+  - Form input bio, expertise, NIK
+  - Upload file KTP/NPWP/Selfie + preview via FileReader
+  - Submit membuat aplikasi dan menyimpannya ke localStorage jasaq_seller_applications (status pending)
+  - Menampilkan halaman sukses setelah submit
+
+C. Seller pages: src/pages/seller/
+- SellerDashboard.tsx
+  Dashboard seller:
+  - Statistik dan chart pendapatan (mock) via Recharts
+  - “Pesanan Masuk” dan “Pesan Baru” (mock)
+  - Tombol/CTA: /seller/services/create
+
+- CreateService.tsx
+  Form membuat jasa baru:
+  - Judul, kategori, tag (max 5), deskripsi, harga, delivery time, revisi
+  - Upload thumbnail preview
+  - Konfirmasi persetujuan legal
+  - Submit membuat service dan simpan ke localStorage jasaq_local_services (status pending)
+  - Setelah sukses redirect ke /seller/dashboard
+
+- Wallet.tsx
+  Dompet & saldo seller:
+  - Saldo (state mock)
+  - Riwayat transaksi (mock)
+  - Modal tarik saldo: validasi minimal 50k dan saldo cukup
+  - Update saldo dan tambahkan transaksi withdrawal (mock)
+
+D. Shared pages: src/pages/shared/
+- Chat.tsx
+  Modul chat mock (buyer/seller):
+  - Sidebar daftar percakapan (dari MOCK_USERS selain user login)
+  - State messages per user (Record<userId, Message[]>)
+  - Kirim pesan teks
+  - Seller bisa membuat Custom Offer via modal
+  - Offer acceptance memicu payment_confirmation message (simulasi escrow)
+  - Auto-reply simulasi setelah kirim pesan
+
+E. Admin pages: src/pages/admin/
+- AdminLogin.tsx
+  Login admin (mock):
+  - Validasi admin@jasaq.com + admin123
+  - Menyimpan jasaq_user ke localStorage
+  - Redirect ke /admin
+
+- AdminDashboard.tsx
+  Panel admin dengan multi-tab:
+  - Sidebar navigasi dengan badge
+  - Tab utama:
+    - Dashboard: analytics mock + chart
+    - Acc Seller: meninjau aplikasi seller (jasaq_seller_applications + MOCK_APPLICATIONS) dan modal detail dokumen
+      - Approve akan mengubah status service lokal menjadi active dan (untuk demo) mengubah role user menjadi seller
+    - Acc Postingan: moderasi service pending dari jasaq_local_services (status pending) dan modal detail
+    - Kelola User: menampilkan MOCK_USERS
+    - Monitor Transaksi & Escrow: tabel mock transaksi dan escrow status
+
+---
+Inti arsitektur yang terlihat
+- Frontend: React SPA + Tailwind + Motion + Recharts.
+- Routing role-based: buyer/seller/admin.
+- Backend: Express hanya mock endpoint (login mock/stats/health) dan middleware Vite.
+- Data transaksi & entitas utama: sebagian besar menggunakan localStorage (jasaq_user, jasaq_orders, jasaq_notifications, jasaq_local_services, jasaq_seller_applications).
+
