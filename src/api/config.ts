@@ -6,7 +6,7 @@
  * Untuk hosting satu domain, setel VITE_API_ORIGIN kosong agar permintaan
  * memakai jalur relatif (/api dan /sanctum/csrf-cookie).
  */
-export const API_ORIGIN = (import.meta.env.VITE_API_ORIGIN ?? 'http://localhost:8000').replace(/\/+$/, '');
+export const API_ORIGIN = (import.meta.env.VITE_API_ORIGIN ?? 'http://api.jasaq.my.id').replace(/\/+$/, '');
 
 export const API_BASE_URL = `${API_ORIGIN}/api`;
 export const SANCTUM_BASE_URL = API_ORIGIN;
