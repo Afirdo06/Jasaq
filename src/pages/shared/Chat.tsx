@@ -45,6 +45,15 @@ function uraikanGalat(err: any): string {
   return 'Terjadi kesalahan yang tidak dikenali.';
 }
 
+// Pesan berkas disimpan sebagai "[FILE]url|nama|ukuran". Gelembung obrolan
+// sudah menguraikannya, tetapi pratinjau di daftar ruang perlu diringkas
+// sendiri agar tidak menampilkan URL mentah.
+function ringkasPesan(teks: string): string {
+  if (!teks?.startsWith('[FILE]')) return teks;
+  const nama = teks.replace('[FILE]', '').split('|')[1];
+  return `📎 ${nama || 'Berkas'}`;
+}
+
 
 export default function Chat() {
   const { userId: urlUserId } = useParams();
@@ -857,7 +866,7 @@ export default function Chat() {
                     "text-xs truncate font-medium",
                     activeChatId === u.id ? "text-brand" : "text-ink-3"
                   )}>
-                    {lastMsg ? lastMsg.message : "Mulai percakapan baru..."}
+                    {lastMsg ? ringkasPesan(lastMsg.message) : "Mulai percakapan baru..."}
                   </p>
                 </div>
               </div>
