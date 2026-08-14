@@ -1,611 +1,397 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Users, LayoutGrid, DollarSign, Activity, ShoppingCart, 
-  UserPlus, FileText, Settings, ShieldAlert, Check, X,
-  Eye, Download, ExternalLink, ShieldCheck, AlertCircle
+import {
+  Users, LayoutGrid, DollarSign, Activity, ShoppingCart,
+  ShieldCheck, FileText, ShieldAlert, BadgeAlert, Landmark
 } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
-import { MOCK_APPLICATIONS, MOCK_USERS, SERVICES } from '../../lib/mockData';
-import { useApp } from '../../App';
-import { clsx } from 'clsx';
-import { Service } from '../../types';
+import { useApp } from '../../context/AppContext';
+import AdminSellerVerification from './AdminSellerVerification';
+import AdminServiceModeration from './AdminServiceModeration';
+import AdminPayouts from './AdminPayouts';
+import AdminCategoryManagement from './AdminCategoryManagement';
+import { adminApi, type AdminStats, type UserData, type TransactionData } from '../../api/admin.api';
 
-const transactionData = [
-  { name: '01 May', total: 400 },
-  { name: '05 May', total: 300 },
-  { name: '10 May', total: 600 },
-  { name: '15 May', total: 800 },
-  { name: '20 May', total: 500 },
-  { name: '25 May', total: 900 },
-  { name: '30 May', total: 1100 },
-];
+
 
 export default function AdminDashboard() {
   const { user } = useApp();
   const [activeTab, setActiveTab] = useState('Dashboard');
-  const [selectedApp, setSelectedApp] = useState<any>(null);
-  const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [statsData, setStatsData] = useState<AdminStats | null>(null);
+  const [usersList, setUsersList] = useState<UserData[]>([]);
+  const [usersPage, setUsersPage] = useState(1);
+  const [usersLastPage, setUsersLastPage] = useState(1);
+  const [transactionsList, setTransactionsList] = useState<TransactionData[]>([]);
+  const [transactionsPage, setTransactionsPage] = useState(1);
+  const [transactionsLastPage, setTransactionsLastPage] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [updatingUserId, setUpdatingUserId] = useState<number | null>(null);
+  const [aktivitas, setAktivitas] = useState<TransactionData[]>([]);
 
-  // Consolidate applications
-  const localApps = JSON.parse(localStorage.getItem('jasaq_seller_applications') || '[]');
-  const allApplications = [...localApps, ...MOCK_APPLICATIONS];
+  const handleToggleUserStatus = async (u: UserData) => {
+    const nextStatus = u.status === 'suspended' ? 'active' : 'suspended';
+    const label = nextStatus === 'suspended' ? 'menonaktifkan' : 'mengaktifkan kembali';
+    if (!window.confirm(`Yakin ingin ${label} akun "${u.name}"?`)) return;
 
-  const localServices = JSON.parse(localStorage.getItem('jasaq_local_services') || '[]');
-  const pendingLocalServices = localServices.filter((s: any) => s.status === 'pending');
-
-  const handleApproveService = (serviceId: string) => {
-    const updatedServices = localServices.map((s: any) => 
-      s.id === serviceId ? { ...s, status: 'active' } : s
-    );
-    localStorage.setItem('jasaq_local_services', JSON.stringify(updatedServices));
-    
-    // Add notification for the seller
-    const approvedService = localServices.find((s: any) => s.id === serviceId);
-    if (approvedService) {
-      const notifications = JSON.parse(localStorage.getItem('jasaq_notifications') || '[]');
-      const newNotif = {
-        id: `NTF-${Date.now()}`,
-        userId: approvedService.sellerId,
-        title: 'Postingan Disetujui! 🚀',
-        message: `Jasa "${approvedService.title}" Anda telah disetujui dan sekarang aktif.`,
-        type: 'success',
-        read: false,
-        createdAt: new Date().toISOString()
-      };
-      localStorage.setItem('jasaq_notifications', JSON.stringify([newNotif, ...notifications]));
+    setUpdatingUserId(u.id);
+    try {
+      await adminApi.updateUserStatus(u.id, nextStatus);
+      setUsersList((prev) => prev.map((x) => (x.id === u.id ? { ...x, status: nextStatus } : x)));
+    } catch (err: any) {
+      alert(err?.message ?? 'Gagal mengubah status pengguna.');
+    } finally {
+      setUpdatingUserId(null);
     }
-
-    alert('Jasa telah disetujui dan sekarang AKTIF!');
-    setSelectedService(null);
   };
 
-  const stats = [
-    { label: 'Total Pengguna', value: '1,240', icon: <Users className="h-5 w-5" />, color: 'bg-blue-500' },
-    { label: 'Total Jasa', value: '458', icon: <LayoutGrid className="h-5 w-5" />, color: 'bg-emerald-500' },
-    { label: 'Transaksi Hari Ini', value: '82', icon: <ShoppingCart className="h-5 w-5" />, color: 'bg-amber-500' },
-    { label: 'Pendapatan Platform', value: 'Rp 1.2M', icon: <DollarSign className="h-5 w-5" />, color: 'bg-indigo-500' },
-  ];
+  const fetchDashboardStats = () => {
+    setLoading(true);
+    adminApi.fetchStats()
+      .then(data => setStatsData(data))
+      .catch(err => console.error(err))
+      .finally(() => setLoading(false));
+
+    // Panel Aktivitas Platform: transaksi terbaru sebagai ringkasan pergerakan sistem.
+    adminApi.fetchTransactions(1)
+      .then(res => setAktivitas(res.items.slice(0, 6)))
+      .catch(err => console.error(err));
+  };
+
+  useEffect(() => {
+    if (activeTab === 'Dashboard') {
+      fetchDashboardStats();
+    } else if (activeTab === 'Daftar User') {
+      setLoading(true);
+      adminApi.fetchUsers(1)
+        .then(res => { setUsersList(res.items); setUsersPage(res.currentPage); setUsersLastPage(res.lastPage); })
+        .catch(err => console.error(err))
+        .finally(() => setLoading(false));
+    } else if (activeTab === 'Histori Transaksi') {
+      setLoading(true);
+      adminApi.fetchTransactions(1)
+        .then(res => { setTransactionsList(res.items); setTransactionsPage(res.currentPage); setTransactionsLastPage(res.lastPage); })
+        .catch(err => console.error(err))
+        .finally(() => setLoading(false));
+    }
+  }, [activeTab]);
+
+  const handleLoadMoreUsers = () => {
+    setLoadingMore(true);
+    adminApi.fetchUsers(usersPage + 1)
+      .then(res => { setUsersList(prev => [...prev, ...res.items]); setUsersPage(res.currentPage); setUsersLastPage(res.lastPage); })
+      .catch(err => console.error(err))
+      .finally(() => setLoadingMore(false));
+  };
+
+  const handleLoadMoreTransactions = () => {
+    setLoadingMore(true);
+    adminApi.fetchTransactions(transactionsPage + 1)
+      .then(res => { setTransactionsList(prev => [...prev, ...res.items]); setTransactionsPage(res.currentPage); setTransactionsLastPage(res.lastPage); })
+      .catch(err => console.error(err))
+      .finally(() => setLoadingMore(false));
+  };
 
   const sidebarItems = [
     { name: 'Dashboard', icon: <Activity className="h-5 w-5" /> },
-    { name: 'Acc Seller', icon: <ShieldCheck className="h-5 w-5" />, badge: allApplications.length },
-    { name: 'Acc Postingan', icon: <LayoutGrid className="h-5 w-5" />, badge: 3 },
-    { name: 'Kelola User', icon: <Users className="h-5 w-5" /> },
-    { name: 'Monitor Transaksi', icon: <DollarSign className="h-5 w-5" /> },
-    { name: 'Kategori', icon: <FileText className="h-5 w-5" /> },
-    { name: 'Keamanan', icon: <ShieldAlert className="h-5 w-5" /> },
-    { name: 'Pengaturan', icon: <Settings className="h-5 w-5" /> },
+    { name: 'Verifikasi Seller', icon: <ShieldCheck className="h-5 w-5" /> },
+    { name: 'Moderasi Jasa', icon: <LayoutGrid className="h-5 w-5" /> },
+    { name: 'Kategori Jasa', icon: <LayoutGrid className="h-5 w-5" /> },
+    { name: 'Daftar User', icon: <Users className="h-5 w-5" /> },
+    { name: 'Histori Transaksi', icon: <ShoppingCart className="h-5 w-5" /> },
+    { name: 'Pencairan Dana', icon: <Landmark className="h-5 w-5" /> },
+  ];
+
+
+  const stats = [
+    { label: 'Total Pengguna', value: statsData?.total_users ?? 0, icon: <Users className="h-5 w-5 text-ink" />, color: 'bg-stone-warm text-ink' },
+    { label: 'Total Jasa', value: statsData?.total_services ?? 0, icon: <LayoutGrid className="h-5 w-5 text-ink" />, color: 'bg-stone-warm text-ink' },
+    { label: 'Total Transaksi', value: statsData?.total_transactions ?? 0, icon: <ShoppingCart className="h-5 w-5 text-ink" />, color: 'bg-stone-warm text-ink' },
+    // Laravel mengirim kolom desimal sebagai string, sehingga perlu Number()
+    // agar toLocaleString benar-benar memformat angkanya.
+    { label: 'Nilai Transaksi Selesai', value: `Rp ${Number(statsData?.platform_revenue ?? 0).toLocaleString('id-ID')}`, icon: <DollarSign className="h-5 w-5 text-ink" />, color: 'bg-stone-warm text-ink' },
   ];
 
   return (
-    <div className="flex bg-slate-50 min-h-screen">
-      {/* Sidebar Admin */}
-      <aside className="w-64 bg-white border-r border-slate-200 hidden lg:flex flex-col p-6 sticky top-16 h-[calc(100vh-64px)]">
+    <div className="flex bg-surface min-h-screen">
+      <aside className="w-64 bg-white border-r border-stone-warm hidden lg:flex flex-col p-6 sticky top-16 h-[calc(100vh-64px)]">
         <div className="space-y-2">
-          {sidebarItems.map((item, i) => (
-            <button 
-              key={i} 
-              onClick={() => setActiveTab(item.name)}
-              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-all ${activeTab === item.name ? 'bg-brand text-white shadow-lg shadow-brand/20' : 'text-slate-500 hover:bg-slate-50'}`}
-            >
-              <div className="flex items-center gap-3">
-                {item.icon} {item.name}
-              </div>
-              {item.badge && (
-                <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === item.name ? 'bg-white text-brand' : 'bg-brand text-white'}`}>
-                    {item.badge}
-                </span>
-              )}
+          {sidebarItems.map((item) => (
+            <button key={item.name} onClick={() => setActiveTab(item.name)}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all ${activeTab === item.name ? 'bg-ink text-white shadow-lg shadow-stone-warm/40' : 'text-ink-2 hover:bg-surface'}`}>
+              {item.icon} {item.name}
             </button>
           ))}
         </div>
-        <div className="mt-auto p-4 bg-slate-50 rounded-2xl border border-slate-100">
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Sistem Status</p>
-          <div className="flex items-center gap-2 text-xs font-bold text-emerald-600">
-            <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span> Online
+        <div className="mt-auto p-4 bg-surface rounded-2xl border border-stone-warm">
+          <p className="text-[10px] font-black text-ink-4 uppercase tracking-widest mb-2">Admin</p>
+          <p className="text-xs font-bold text-ink-2 truncate">{user?.name}</p>
+          <div className="flex items-center gap-2 text-xs font-bold text-success mt-1">
+            <span className="w-2 h-2 bg-success rounded-full animate-pulse" /> Online
           </div>
         </div>
       </aside>
 
-      {/* Main Content */}
       <main className="flex-1 p-8 overflow-y-auto">
         {activeTab === 'Dashboard' && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-            <header className="mb-10 flex justify-between items-center">
-              <div>
-                <h1 className="text-3xl font-heading font-black text-slate-900">Platform Analytics 📈</h1>
-                <p className="text-slate-500">Pantau seluruh aktivitas transaksi dan pengguna JASAQ.</p>
-              </div>
-              <div className="flex gap-2">
-                <button className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold shadow-sm hover:shadow-md transition-all">Laporan CSV</button>
-                <button className="px-4 py-2 bg-brand text-white rounded-lg text-sm font-bold shadow-lg shadow-brand/20 hover:bg-brand-dark transition-all">Tambah Admin</button>
-              </div>
+            <header className="mb-10">
+              <h1 className="text-3xl font-heading font-black text-ink">Platform Analytics</h1>
+              <p className="text-ink-3">Pantau seluruh aktivitas transaksi dan pengguna JASAQ.</p>
             </header>
-
-            {/* Stats */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-               {stats.map((stat, i) => (
-                 <motion.div 
-                   key={i}
-                   initial={{ opacity: 0, scale: 0.95 }}
-                   animate={{ opacity: 1, scale: 1 }}
-                   transition={{ delay: i * 0.1 }}
-                   className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100"
-                 >
-                   <div className={`w-10 h-10 ${stat.color} rounded-xl flex items-center justify-center text-white mb-4`}>
-                     {stat.icon}
-                   </div>
-                   <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">{stat.label}</p>
-                   <p className="text-2xl font-black text-slate-900">{stat.value}</p>
-                 </motion.div>
-               ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+              {stats.map((stat, i) => (
+                <div key={i} className="bg-white p-6 rounded-3xl shadow-sm border border-stone-warm">
+                  <div className={`w-10 h-10 ${stat.color} rounded-xl flex items-center justify-center mb-4`}>{stat.icon}</div>
+                  <p className="text-xs font-bold text-ink-4 uppercase tracking-widest mb-1">{stat.label}</p>
+                  <p className="text-2xl font-black text-ink">{loading ? '...' : stat.value}</p>
+                </div>
+              ))}
             </div>
+            <div className="bg-white p-8 rounded-3xl shadow-sm border border-stone-warm">
+              <div className="flex items-baseline justify-between mb-6">
+                <h3 className="font-heading font-bold text-ink">Aktivitas Platform</h3>
+                <span className="text-xs text-ink-4">Transaksi terbaru</span>
+              </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
-               <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
-                 <h3 className="font-heading font-bold text-slate-900 mb-8">Pertumbuhan Transaksi (30 Hari)</h3>
-                 <div className="h-64">
-                    <ResponsiveContainer width="100%" height="100%">
-                       <AreaChart data={transactionData}>
-                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                         <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94a3b8' }} />
-                         <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94a3b8' }} />
-                         <Tooltip />
-                         <Area type="monotone" dataKey="total" stroke="#6366f1" fill="#6366f120" strokeWidth={3} />
-                       </AreaChart>
-                    </ResponsiveContainer>
-                 </div>
-               </div>
-
-               <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
-                 <h3 className="font-heading font-bold text-slate-900 mb-8">Peminat Kategori Jasa</h3>
-                 <div className="h-64">
-                    <ResponsiveContainer width="100%" height="100%">
-                       <BarChart data={[
-                         { name: 'Desain', val: 400 },
-                         { name: 'Web', val: 300 },
-                         { name: 'Video', val: 200 },
-                         { name: 'Ketik', val: 278 },
-                         { name: 'Foto', val: 189 },
-                       ]}>
-                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                         <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94a3b8' }} />
-                         <Tooltip />
-                         <Bar dataKey="val" fill="#7C3AED" radius={[4, 4, 0, 0]} />
-                       </BarChart>
-                    </ResponsiveContainer>
-                 </div>
-               </div>
+              {loading ? (
+                <div className="h-48 flex items-center justify-center text-ink-4 text-sm">Memuat aktivitas...</div>
+              ) : aktivitas.length === 0 ? (
+                <div className="h-48 flex items-center justify-center text-ink-4 text-sm">
+                  Belum ada transaksi pada platform.
+                </div>
+              ) : (
+                <div className="divide-y divide-stone-warm">
+                  {aktivitas.map((t) => {
+                    const gaya =
+                      t.status === 'completed' ? 'bg-success/10 text-success'
+                      : t.status === 'paid' ? 'bg-brand/10 text-brand'
+                      : t.status === 'cancelled' ? 'bg-danger/10 text-danger'
+                      : 'bg-stone-warm text-ink-3';
+                    return (
+                      <div key={t.id} className="py-3 flex items-center justify-between gap-4">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-ink truncate">
+                            {t.service?.title ?? 'Jasa tidak diketahui'}
+                          </p>
+                          <p className="text-xs text-ink-3 truncate">
+                            {t.buyer?.name ?? '-'} &rarr; {t.seller?.name ?? '-'}
+                            <span className="text-ink-4"> &middot; {t.order_code}</span>
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="text-sm font-bold text-ink tabular-nums">
+                            Rp {Number(t.total_price).toLocaleString('id-ID')}
+                          </p>
+                          <span className={`inline-block mt-1 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider ${gaya}`}>
+                            {t.status}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </motion.div>
         )}
 
-        {activeTab === 'Acc Seller' && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-                <header className="mb-8">
-                    <h1 className="text-3xl font-heading font-black text-slate-900 mb-2">Persetujuan Seller (Acc) 🛡️</h1>
-                    <p className="text-slate-500 font-medium">Verifikasi dokumen calon seller untuk menjaga kualitas ekosistem JASAQ.</p>
-                </header>
-
-                <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left">
-                            <thead className="bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-200">
-                                <tr>
-                                    <th className="px-6 py-4">Calon Seller</th>
-                                    <th className="px-6 py-4">Keahlian</th>
-                                    <th className="px-6 py-4">ID Number (NIK)</th>
-                                    <th className="px-6 py-4">Tanggal Daftar</th>
-                                    <th className="px-6 py-4">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {allApplications.map((app) => (
-                                    <tr key={app.id} className="text-sm hover:bg-slate-50/50 transition-colors">
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center gap-3">
-                                                <img src={app.user?.avatar || app.avatar} alt="" className="w-10 h-10 rounded-full border-2 border-brand/10" />
-                                                <div>
-                                                    <p className="font-black text-slate-900">{app.displayName || app.name}</p>
-                                                    <p className="text-xs text-slate-400">{app.user?.name || app.email}</p>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 font-bold text-slate-600">{app.expertise}</td>
-                                        <td className="px-6 py-4 font-mono text-xs text-slate-500">{app.idNumber}</td>
-                                        <td className="px-6 py-4 text-slate-400 text-xs">
-                                            {app.createdAt ? new Date(app.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : app.date}
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <button 
-                                                onClick={() => setSelectedApp(app)}
-                                                className="p-2 bg-brand-light text-brand rounded-xl hover:bg-brand hover:text-white transition-all shadow-sm"
-                                            >
-                                                <Eye className="h-5 w-5" />
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </motion.div>
+        {activeTab === 'Verifikasi Seller' && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
+            <header className="mb-6">
+              <h1 className="text-3xl font-heading font-black text-ink mb-1">Verifikasi Seller️</h1>
+              <p className="text-ink-3">Tinjau dokumen calon seller sebelum disetujui.</p>
+            </header>
+            <AdminSellerVerification />
+          </motion.div>
         )}
 
-        {activeTab === 'Acc Postingan' && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-                <header className="mb-8">
-                    <h1 className="text-3xl font-heading font-black text-slate-900 mb-2">Moderasi Jasa (Acc Postingan) 🛡️</h1>
-                    <p className="text-slate-500 font-medium">Tinjau jasa yang baru dibuat oleh seller sebelum ditayangkan di marketplace.</p>
-                </header>
-
-                <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left">
-                            <thead className="bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-200">
-                                <tr>
-                                    <th className="px-6 py-4">Nama Jasa</th>
-                                    <th className="px-6 py-4">Seller</th>
-                                    <th className="px-6 py-4">Harga</th>
-                                    <th className="px-6 py-4">Tanggal Post</th>
-                                    <th className="px-6 py-4">Status</th>
-                                    <th className="px-6 py-4">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {pendingLocalServices.length > 0 ? pendingLocalServices.map((s: any) => (
-                                    <tr key={s.id} className="text-sm hover:bg-slate-50/50 transition-colors">
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center gap-3">
-                                                <img src={s.thumbnail} alt="" className="w-12 h-8 rounded-lg object-cover" />
-                                                <span className="font-bold text-slate-900 truncate max-w-[200px]">{s.title}</span>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 font-medium text-slate-600">{s.sellerName || 'Seller'}</td>
-                                        <td className="px-6 py-4 font-black">Rp {s.price.toLocaleString('id-ID')}</td>
-                                        <td className="px-6 py-4 text-slate-400 text-xs">{new Date(s.createdAt).toLocaleDateString('id-ID')}</td>
-                                        <td className="px-6 py-4">
-                                            <span className="px-2 py-1 bg-amber-100 text-amber-600 rounded text-[10px] font-black uppercase">Pending</span>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <button 
-                                                onClick={() => setSelectedService(s)}
-                                                className="p-2 bg-brand-light text-brand rounded-xl hover:bg-brand hover:text-white transition-all shadow-sm"
-                                            >
-                                                <Eye className="h-5 w-5" />
-                                            </button>
-                                        </td>
-                                    </tr>
-                                )) : (
-                                    <tr>
-                                        <td colSpan={6} className="px-6 py-12 text-center text-slate-400 font-medium italic">
-                                            Tidak ada postingan jasa baru yang menunggu peninjauan.
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </motion.div>
+        {activeTab === 'Moderasi Jasa' && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
+            <header className="mb-6">
+              <h1 className="text-3xl font-heading font-black text-ink mb-1">Moderasi Jasa</h1>
+              <p className="text-ink-3">Tinjau dan setujui jasa sebelum tampil di marketplace.</p>
+            </header>
+            <AdminServiceModeration />
+          </motion.div>
         )}
 
-        {activeTab === 'Kelola User' && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-                <header className="mb-8">
-                    <h1 className="text-3xl font-heading font-black text-slate-900 mb-2">Manajemen Pengguna 👥</h1>
-                    <p className="text-slate-500 font-medium">Kelola hak akses dan status seluruh pengguna platform.</p>
-                </header>
-
-                <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left">
-                            <thead className="bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-200">
-                                <tr>
-                                    <th className="px-6 py-4">User</th>
-                                    <th className="px-6 py-4">Email</th>
-                                    <th className="px-6 py-4">Role</th>
-                                    <th className="px-6 py-4">Status</th>
-                                    <th className="px-6 py-4">Join Date</th>
-                                    <th className="px-6 py-4">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {MOCK_USERS.map((u) => (
-                                    <tr key={u.id} className="text-sm hover:bg-slate-50/50 transition-colors">
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center gap-3">
-                                                <img src={u.avatar} alt="" className="w-8 h-8 rounded-full" />
-                                                <span className="font-bold text-slate-900">{u.name}</span>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 text-slate-500">{u.email}</td>
-                                        <td className="px-6 py-4">
-                                            <span className={clsx(
-                                                "px-2 py-1 rounded-lg text-[10px] font-bold uppercase",
-                                                u.role === 'admin' ? "bg-red-100 text-red-600" : 
-                                                u.role === 'seller' ? "bg-brand-light text-brand" : "bg-emerald-100 text-emerald-600"
-                                            )}>
-                                                {u.role}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-500">
-                                                <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div> Aktif
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4 text-xs text-slate-400">May 2024</td>
-                                        <td className="px-6 py-4">
-                                            <button className="text-slate-400 hover:text-brand font-bold text-xs">Edit</button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </motion.div>
+        {activeTab === 'Kategori Jasa' && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
+            <header className="mb-6">
+              <h1 className="text-3xl font-heading font-black text-ink mb-1">Kategori Jasa️</h1>
+              <p className="text-ink-3">Kelola kategori jasa dari dashboard admin.</p>
+            </header>
+            <AdminCategoryManagement />
+          </motion.div>
         )}
 
-        {activeTab === 'Monitor Transaksi' && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-                <header className="mb-8 flex justify-between items-center">
-                    <div>
-                        <h1 className="text-3xl font-heading font-black text-slate-900 mb-2">Monitor Transaksi & Escrow 💰</h1>
-                        <p className="text-slate-500 font-medium">Monitoring aliran dana dari Buyer ke JASAQ dan ke Seller.</p>
-                    </div>
-                    <div className="p-4 bg-brand/5 rounded-2xl border border-brand/10">
-                        <p className="text-[10px] font-black text-brand uppercase tracking-widest mb-1">Total Dana Mengendap</p>
-                        <p className="text-xl font-black text-slate-900">Rp 12.450.000</p>
-                    </div>
-                </header>
+        {activeTab === 'Daftar User' && (
 
-                <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left">
-                            <thead className="bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-200">
-                                <tr>
-                                    <th className="px-6 py-4">Project / Transaction</th>
-                                    <th className="px-6 py-4">Buyer</th>
-                                    <th className="px-6 py-4">Seller</th>
-                                    <th className="px-6 py-4">Amount</th>
-                                    <th className="px-6 py-4">Status</th>
-                                    <th className="px-6 py-4">Escrow Status</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {[
-                                    { title: 'Desain Logo Minimalis', buyer: 'Asep', seller: 'Budi Design', amount: '250.000', status: 'Process', escrow: 'Held' },
-                                    { title: 'Web Landing Page', buyer: 'Siska', seller: 'CodeArt', amount: '1.500.000', status: 'Completed', escrow: 'Released' },
-                                    { title: 'Edit Video TikTok', buyer: 'Randi', seller: 'VFX Masters', amount: '150.000', status: 'Revision', escrow: 'Held' },
-                                ].map((t, i) => (
-                                    <tr key={i} className="text-sm">
-                                        <td className="px-6 py-4 font-bold text-slate-900">{t.title}</td>
-                                        <td className="px-6 py-4 text-slate-600">{t.buyer}</td>
-                                        <td className="px-6 py-4 text-slate-600">{t.seller}</td>
-                                        <td className="px-6 py-4 font-black">Rp {t.amount}</td>
-                                        <td className="px-6 py-4">
-                                            <span className="px-2 py-1 bg-slate-100 rounded text-[10px] font-black uppercase">{t.status}</span>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <span className={clsx(
-                                                "px-2 py-1 rounded text-[10px] font-black uppercase",
-                                                t.escrow === 'Held' ? "bg-amber-100 text-amber-600" : "bg-emerald-100 text-emerald-600"
-                                            )}>
-                                                {t.escrow === 'Held' ? 'Dana Ditahan' : 'Dana Dicairkan'}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </motion.div>
-        )}
-
-        {/* Application Modal Detail */}
-        <AnimatePresence>
-            {selectedApp && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-                    <motion.div 
-                        initial={{ scale: 0.95, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        exit={{ scale: 0.95, opacity: 0 }}
-                        className="bg-white rounded-[2.5rem] w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col"
-                    >
-                        <div className="p-8 border-b border-slate-100 flex items-center justify-between">
-                            <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 bg-brand-light text-brand rounded-2xl flex items-center justify-center shadow-inner">
-                                    <ShieldCheck className="h-6 w-6" />
-                                </div>
-                                <div>
-                                    <h3 className="text-xl font-heading font-black text-slate-900">Detail Verifikasi Seller</h3>
-                                    <p className="text-sm text-slate-400 font-bold uppercase tracking-widest">ID: {selectedApp.id}</p>
-                                </div>
-                            </div>
-                            <button onClick={() => setSelectedApp(null)} className="p-3 bg-slate-50 rounded-2xl hover:bg-red-50 hover:text-red-500 transition-all">
-                                <X className="h-6 w-6" />
-                            </button>
-                        </div>
-
-                        <div className="flex-1 overflow-y-auto p-8 lg:p-12">
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-                                <div className="space-y-8">
-                                    <div>
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 block">Informasi Bio</label>
-                                        <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100 text-slate-600 text-sm leading-relaxed font-medium">
-                                            {selectedApp.bio}
-                                        </div>
-                                    </div>
-
-                                    <div className="space-y-6">
-                                        <h4 className="text-sm font-black text-slate-900 flex items-center gap-2">
-                                            <Download className="h-4 w-4 text-brand" /> Dokumen Pendukung
-                                        </h4>
-                                        <div className="space-y-4">
-                                            {[
-                                                { label: 'KTP (ID Card)', url: selectedApp.ktpPhoto },
-                                                { label: 'NPWP (Tax ID)', url: selectedApp.npwpPhoto },
-                                                { label: 'Selfie with KTP', url: selectedApp.selfiePhoto },
-                                            ].map((doc, idx) => (
-                                                <div key={idx} className="flex items-center justify-between p-4 bg-white border border-slate-100 rounded-2xl hover:border-brand/40 transition-all group">
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 group-hover:text-brand transition-colors">
-                                                            <FileText className="h-5 w-5" />
-                                                        </div>
-                                                        <span className="text-sm font-bold text-slate-700">{doc.label}</span>
-                                                    </div>
-                                                    <a href={doc.url} target="_blank" rel="noreferrer" className="text-[10px] font-black text-brand uppercase tracking-widest flex items-center gap-1 hover:underline">
-                                                        <Eye className="h-4 w-4" /> View Image
-                                                    </a>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="space-y-8">
-                                    <div className="aspect-square bg-slate-100 rounded-[2rem] overflow-hidden border-4 border-white shadow-xl relative group">
-                                        <img src={selectedApp.selfiePhoto} alt="Selfie" className="w-full h-full object-cover" />
-                                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                            <p className="text-white font-black uppercase text-xs tracking-widest">Foto Verifikasi</p>
-                                        </div>
-                                    </div>
-                                    
-                                    <div className="bg-brand/5 p-6 rounded-3xl border border-brand/10">
-                                        <h4 className="text-xs font-black text-brand mb-3 uppercase tracking-widest flex items-center gap-2">
-                                            <ShieldAlert className="h-4 w-4" /> Kesimpulan Admin
-                                        </h4>
-                                        <p className="text-xs text-brand/70 leading-relaxed font-bold">
-                                            Pastikan foto selfie cocok dengan foto di KTP dan nomor NIK valid. Periksa dokumen NPWP untuk verifikasi perpajakan seller.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="p-8 border-t border-slate-100 bg-slate-50/50 flex gap-4">
-                            <button 
-                                onClick={() => setSelectedApp(null)}
-                                className="flex-1 py-4 bg-white border border-slate-200 text-red-500 rounded-2xl font-black text-lg hover:bg-red-50 transition-all flex items-center justify-center gap-2"
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+            <header className="mb-6">
+              <h1 className="text-3xl font-heading font-black text-ink mb-1">Daftar Pengguna</h1>
+              <p className="text-ink-3">Manajemen semua pengguna yang terdaftar di platform JASAQ.</p>
+            </header>
+            {loading ? (
+              <div className="flex justify-center py-16"><div className="w-8 h-8 border-4 border-brand/20 border-t-brand rounded-full animate-spin" /></div>
+            ) : usersList.length === 0 ? (
+              <div className="bg-white rounded-3xl border border-stone-warm py-16 text-center text-ink-4 font-medium">Tidak ada pengguna terdaftar.</div>
+            ) : (
+              <div className="bg-white rounded-3xl shadow-sm border border-stone-warm overflow-hidden">
+                <table className="w-full text-left">
+                  <thead className="bg-surface text-[10px] font-black text-ink-4 uppercase tracking-widest border-b border-stone-warm">
+                    <tr>
+                      <th className="px-6 py-4">Nama / Username</th>
+                      <th className="px-6 py-4">Email</th>
+                      <th className="px-6 py-4">Role</th>
+                      <th className="px-6 py-4">Total Jasa (Seller)</th>
+                      <th className="px-6 py-4">Tanggal Bergabung</th>
+                      <th className="px-6 py-4">Status</th>
+                      <th className="px-6 py-4 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-surface text-sm">
+                    {usersList.map((u) => (
+                      <tr key={u.id} className="hover:bg-surface/50 transition-colors">
+                        <td className="px-6 py-4">
+                          <p className="font-bold text-ink">{u.name}</p>
+                          <p className="text-xs font-mono text-ink-4">@{u.username || 'n/a'}</p>
+                        </td>
+                        <td className="px-6 py-4 text-ink-2">{u.email}</td>
+                        <td className="px-6 py-4">
+                          <span className="px-2 py-1 rounded-lg text-[10px] font-black uppercase bg-stone-warm text-ink border border-stone-warm">
+                            {u.role}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 font-semibold text-ink-2">{u.services_count ?? 0} Jasa</td>
+                        <td className="px-6 py-4 text-xs text-ink-4">
+                          {new Date(u.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className={`px-2 py-1 rounded-lg text-[10px] font-black uppercase border ${
+                            u.status === 'suspended'
+                              ? 'bg-red-50 text-red-600 border-red-100'
+                              : 'bg-success/10 text-success border-success/15'
+                          }`}>
+                            {u.status === 'suspended' ? 'Nonaktif' : 'Aktif'}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          {u.role !== 'admin' && (
+                            <button
+                              type="button"
+                              disabled={updatingUserId === u.id}
+                              onClick={() => handleToggleUserStatus(u)}
+                              className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all disabled:opacity-50 ${
+                                u.status === 'suspended'
+                                  ? 'bg-success hover:brightness-90 text-white'
+                                  : 'bg-red-50 hover:bg-red-100 text-red-600 border border-red-100'
+                              }`}
                             >
-                                <X className="h-6 w-6" /> Tolak Pendaftaran
+                              {u.status === 'suspended' ? 'Aktifkan' : 'Nonaktifkan'}
                             </button>
-                            <button 
-                                onClick={() => {
-                                    // Hacky way to update "user" role for demo
-                                    const mockUserToUpdate = { ...selectedApp.user, role: 'seller' };
-                                    if (selectedApp.userId === user?.id) {
-                                      localStorage.setItem('jasaq_user', JSON.stringify({ ...user, role: 'seller' }));
-                                    }
-                                    alert('Seller setuju! Role berhasil diperbarui.');
-                                    setSelectedApp(null);
-                                    window.location.reload();
-                                }}
-                                className="flex-1 py-4 bg-brand text-white rounded-2xl font-black text-lg shadow-xl shadow-brand/20 hover:bg-brand-dark transition-all flex items-center justify-center gap-2"
-                            >
-                                <Check className="h-6 w-6" /> Setujui Jadi Seller
-                            </button>
-                        </div>
-                    </motion.div>
-                </div>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
-        </AnimatePresence>
-        {/* Service Moderation Modal */}
-        <AnimatePresence>
-            {selectedService && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-                    <motion.div 
-                        initial={{ scale: 0.95, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        exit={{ scale: 0.95, opacity: 0 }}
-                        className="bg-white rounded-[2.5rem] w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col"
-                    >
-                        <div className="p-8 border-b border-slate-100 flex items-center justify-between">
-                            <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 bg-amber-50 text-amber-500 rounded-2xl flex items-center justify-center shadow-inner">
-                                    <LayoutGrid className="h-6 w-6" />
-                                </div>
-                                <div>
-                                    <h3 className="text-xl font-heading font-black text-slate-900">Review Jasa Baru</h3>
-                                    <p className="text-sm text-slate-400 font-bold uppercase tracking-widest">ID: {selectedService.id}</p>
-                                </div>
-                            </div>
-                            <button onClick={() => setSelectedService(null)} className="p-3 bg-slate-50 rounded-2xl hover:bg-red-50 hover:text-red-500 transition-all">
-                                <X className="h-6 w-6" />
-                            </button>
-                        </div>
-
-                        <div className="flex-1 overflow-y-auto p-8 lg:p-12">
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-                                <div className="space-y-8">
-                                    <div className="aspect-[16/10] bg-slate-100 rounded-3xl overflow-hidden border border-slate-100 shadow-lg">
-                                        <img src={selectedService.thumbnail} alt="" className="w-full h-full object-cover" />
-                                    </div>
-                                    <div>
-                                        <h4 className="text-2xl font-heading font-black text-slate-900 mb-4">{selectedService.title}</h4>
-                                        <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100 text-slate-600 text-sm leading-relaxed whitespace-pre-wrap">
-                                            {selectedService.description}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="space-y-8">
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100">
-                                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Harga</p>
-                                            <p className="text-xl font-black text-slate-900">Rp {selectedService.price.toLocaleString('id-ID')}</p>
-                                        </div>
-                                        <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100">
-                                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Waktu Kerja</p>
-                                            <p className="text-xl font-black text-slate-900">{selectedService.deliveryTime} Hari</p>
-                                        </div>
-                                    </div>
-
-                                    <div className="bg-brand/5 p-6 rounded-3xl border border-brand/10">
-                                        <h4 className="text-xs font-black text-brand mb-3 uppercase tracking-widest flex items-center gap-2">
-                                            <ShieldAlert className="h-4 w-4" /> Kebijakan Konten
-                                        </h4>
-                                        <ul className="space-y-2 text-[11px] text-brand/70 font-bold leading-relaxed">
-                                            <li className="flex items-start gap-2">• Tidak mengandung unsur judi/promosi judi.</li>
-                                            <li className="flex items-start gap-2">• Tidak melanggar hak cipta (plagiarisme).</li>
-                                            <li className="flex items-start gap-2">• Tidak mengandung unsur SARA/Pornografi.</li>
-                                            <li className="flex items-start gap-2">• Penjelasan jasa logis dan tidak menipu.</li>
-                                        </ul>
-                                    </div>
-
-                                    <div className="p-6 bg-amber-50 rounded-3xl border border-amber-100">
-                                        <p className="text-xs font-bold text-amber-600 leading-relaxed">
-                                            <AlertCircle className="h-4 w-4 inline mr-1" /> Jasa ini terdeteksi menggunakan kata-kata promosi yang mungkin berlebihan. Harap perhatikan kembali deskripsi sebelum menyetujui.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="p-8 border-t border-slate-100 bg-slate-50/50 flex gap-4">
-                            <button 
-                                onClick={() => setSelectedService(null)}
-                                className="flex-1 py-4 bg-white border border-slate-200 text-red-500 rounded-2xl font-black text-lg hover:bg-red-50 transition-all flex items-center justify-center gap-2"
-                            >
-                                <X className="h-6 w-6" /> Tolak Jasa
-                            </button>
-                            <button 
-                                onClick={() => {
-                                    if (selectedService) handleApproveService(selectedService.id);
-                                }}
-                                className="flex-1 py-4 bg-brand text-white rounded-2xl font-black text-lg shadow-xl shadow-brand/20 hover:bg-brand-dark transition-all flex items-center justify-center gap-2"
-                            >
-                                <Check className="h-6 w-6" /> Setujui & Tayangkan
-                            </button>
-                        </div>
-                    </motion.div>
-                </div>
+            {usersPage < usersLastPage && (
+              <div className="flex justify-center">
+                <button
+                  onClick={handleLoadMoreUsers}
+                  disabled={loadingMore}
+                  className="px-6 py-2.5 rounded-xl text-sm font-bold border border-stone-warm text-ink-2 hover:bg-surface disabled:opacity-50 transition-colors"
+                >
+                  {loadingMore ? 'Memuat...' : 'Muat Lebih Banyak'}
+                </button>
+              </div>
             )}
-        </AnimatePresence>
+          </motion.div>
+        )}
+
+        {activeTab === 'Histori Transaksi' && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+            <header className="mb-6">
+              <h1 className="text-3xl font-heading font-black text-ink mb-1">Histori Transaksi</h1>
+              <p className="text-ink-3">Daftar semua transaksi escrow/order di platform JASAQ.</p>
+            </header>
+            {loading ? (
+              <div className="flex justify-center py-16"><div className="w-8 h-8 border-4 border-brand/20 border-t-brand rounded-full animate-spin" /></div>
+            ) : transactionsList.length === 0 ? (
+              <div className="bg-white rounded-3xl border border-stone-warm py-16 text-center text-ink-4 font-medium">Tidak ada transaksi ditemukan.</div>
+            ) : (
+              <div className="bg-white rounded-3xl shadow-sm border border-stone-warm overflow-hidden">
+                <table className="w-full text-left">
+                  <thead className="bg-surface text-[10px] font-black text-ink-4 uppercase tracking-widest border-b border-stone-warm">
+                    <tr>
+                      <th className="px-6 py-4">Order Code</th>
+                      <th className="px-6 py-4">Jasa</th>
+                      <th className="px-6 py-4">Buyer / Seller</th>
+                      <th className="px-6 py-4">Total</th>
+                      <th className="px-6 py-4">Status Order</th>
+                      <th className="px-6 py-4">Status Pembayaran</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-surface text-sm">
+                    {transactionsList.map((tx) => (
+                      <tr key={tx.id} className="hover:bg-surface/50 transition-colors">
+                        <td className="px-6 py-4 font-mono font-bold text-ink">{tx.order_code}</td>
+                        <td className="px-6 py-4">
+                          <p className="font-bold text-ink truncate max-w-[200px]">{tx.service?.title || 'n/a'}</p>
+                          <p className="text-xs text-ink-4">Rp {(tx.service?.price ?? 0).toLocaleString('id-ID')}</p>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="text-xs space-y-0.5">
+                            <p><span className="text-ink-4">B:</span> <span className="font-bold text-ink-2">{tx.buyer?.name}</span></p>
+                            <p><span className="text-ink-4">S:</span> <span className="font-bold text-ink-2">{tx.seller?.name}</span></p>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 font-black text-ink">Rp {tx.total_price.toLocaleString('id-ID')}</td>
+                        <td className="px-6 py-4">
+                          <span className="px-2 py-1 rounded text-[10px] font-black uppercase bg-stone-warm text-ink border border-stone-warm">
+                            {tx.status}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="px-2 py-1 rounded text-[10px] font-black uppercase bg-stone-warm text-ink border border-stone-warm">
+                            {tx.payment_status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {transactionsPage < transactionsLastPage && (
+              <div className="flex justify-center">
+                <button
+                  onClick={handleLoadMoreTransactions}
+                  disabled={loadingMore}
+                  className="px-6 py-2.5 rounded-xl text-sm font-bold border border-stone-warm text-ink-2 hover:bg-surface disabled:opacity-50 transition-colors"
+                >
+                  {loadingMore ? 'Memuat...' : 'Muat Lebih Banyak'}
+                </button>
+              </div>
+            )}
+          </motion.div>
+        )}
+
+        {activeTab === 'Pencairan Dana' && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+            <header className="mb-6">
+              <h1 className="text-3xl font-heading font-black text-ink mb-1">Pencairan Dana Jasa</h1>
+              <p className="text-ink-3">
+                Tinjau order selesai yang dananya harus ditransfer secara manual ke rekening Seller terdaftar.
+              </p>
+            </header>
+            <AdminPayouts />
+          </motion.div>
+        )}
+
       </main>
     </div>
   );

@@ -1,0 +1,14 @@
+﻿
+Path                                                           LineNumber Line                                                                
+----                                                           ---------- ----                                                                
+C:\laragon\www\Jasaq-app\Jasaq\src\api\payment.api.ts                  52   async releaseEscrow(orderId: number): Promise<any> {              
+C:\laragon\www\Jasaq-app\Jasaq\src\pages\shared\Chat.tsx              221   const handleReleaseEscrow = (orderId: string) => {                
+C:\laragon\www\Jasaq-app\Jasaq\src\pages\shared\Chat.tsx              229   const executeReleaseEscrow = async () => {                        
+C:\laragon\www\Jasaq-app\Jasaq\src\pages\shared\Chat.tsx              235       await paymentService.releaseEscrow(Number(orderId));          
+C:\laragon\www\Jasaq-app\Jasaq\src\pages\shared\Chat.tsx              707                       onClick={() => handleReleaseEscrow(activeOr...
+C:\laragon\www\Jasaq-app\Jasaq\src\pages\shared\Chat.tsx              807                                     onClick={() => handleReleaseE...
+C:\laragon\www\Jasaq-app\Jasaq\src\pages\shared\Chat.tsx             1251                         onClick={executeReleaseEscrow}              
+C:\laragon\www\Jasaq-app\Jasaq\src\services\payment.service.ts         16   async releaseEscrow(orderId: number) {                            
+C:\laragon\www\Jasaq-app\Jasaq\src\services\payment.service.ts         17     return paymentApi.releaseEscrow(orderId);                       
+
+

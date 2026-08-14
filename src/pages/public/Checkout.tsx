@@ -1,116 +1,201 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ShoppingBag, CreditCard, ShieldCheck, CheckCircle2, ChevronRight, AlertCircle, Info } from 'lucide-react';
-import { SERVICES } from '../../lib/mockData';
+import { ShoppingBag, CreditCard, ShieldCheck, CheckCircle2, ChevronRight, AlertCircle, Info, Loader } from 'lucide-react';
+
 import { clsx } from 'clsx';
 import { motion } from 'motion/react';
+import { orderService } from '../../services/order.service';
+import { paymentService } from '../../services/payment.service';
+
 
 export default function Checkout() {
   const { serviceId } = useParams();
   const navigate = useNavigate();
-  const service = SERVICES.find(s => s.id === serviceId);
+  const [service, setService] = useState<any | null>(null);
+  const [isLoadingService, setIsLoadingService] = useState(true);
   const [notes, setNotes] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [orderId, setOrderId] = useState<number | null>(null);
 
-  if (!service) return <div className="p-20 text-center">Jasa tidak ditemukan</div>;
+  useEffect(() => {
+    if (serviceId) {
+      import('../../api/service.api').then(({ serviceApi }) => {
+        serviceApi.fetchById(serviceId)
+          .then(s => { setService(s); setIsLoadingService(false); })
+          .catch(() => { setService(null); setIsLoadingService(false); });
+      });
+    }
+  }, [serviceId]);
 
-  const platformFee = service.price * 0.05;
-  const total = service.price + platformFee;
+  const handlePay = async () => {
+    try {
+      setIsProcessing(true);
+      setError(null);
 
-  const handlePay = () => {
-    if (!notes.trim()) return alert('Mohon tuliskan kebutuhan Anda.');
-    setIsProcessing(true);
-    // Simulate payment flow
-    setTimeout(() => {
-      const orders = JSON.parse(localStorage.getItem('jasaq_orders') || '[]');
-      const newOrder = {
-        id: `ORD-${Date.now()}`,
-        serviceId: service.id,
-        serviceTitle: service.title,
-        price: total,
-        status: 'process',
-        thumbnail: service.thumbnail,
-        buyerId: 'buyer-user',
-        createdAt: new Date().toISOString()
-      };
-      localStorage.setItem('jasaq_orders', JSON.stringify([newOrder, ...orders]));
+      // Step 1: Create order
+      const order = await orderService.createOrder(service.id || serviceId!, notes);
+      const orderId = parseInt(order.id);
+      setOrderId(orderId);
 
+      // Step 2: Get Snap Token from backend
+      const transactionResponse = await paymentService.createTransaction(orderId);
+      
+      if (!transactionResponse.data?.snap_token) {
+        throw new Error('Gagal mendapatkan payment token');
+      }
+
+      // Step 3: Show Midtrans Snap modal
+      const snapToken = transactionResponse.data.snap_token;
+      
+      // Midtrans Snap (runtime global) - avoid TS ambient decl inside function
+      if ((window as any).snap) {
+
+        window.snap.pay(snapToken, {
+          onSuccess: function (result: any) {
+            console.log('Payment successful:', result);
+            setIsProcessing(false);
+            setIsSuccess(true);
+            setTimeout(() => navigate('/buyer/dashboard'), 2000);
+          },
+          onPending: function (result: any) {
+            console.log('Payment pending:', result);
+            setIsProcessing(false);
+            setIsSuccess(true);
+            setTimeout(() => navigate('/buyer/dashboard'), 2000);
+          },
+          onError: function (result: any) {
+            console.error('Payment error:', result);
+            setIsProcessing(false);
+            setError('Pembayaran gagal atau dibatalkan. Silakan coba lagi.');
+          },
+          onClose: function () {
+            console.log('Payment dialog closed');
+            setIsProcessing(false);
+          }
+        });
+      } else {
+        throw new Error('Midtrans Snap tidak tersedia');
+      }
+    } catch (error: any) {
       setIsProcessing(false);
-      setIsSuccess(true);
-      // Wait bit then navigate
-      setTimeout(() => navigate('/buyer/dashboard'), 2000);
-    }, 2000);
+      setError(error.message || 'Terjadi kesalahan saat memproses pembayaran.');
+      console.error('Payment error:', error);
+    }
   };
+
+  // Loading skeleton
+  if (isLoadingService) {
+    return (
+      <div className="bg-surface min-h-[calc(100vh-64px)] py-12">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex flex-col lg:flex-row gap-12">
+            <div className="flex-1 space-y-6">
+              <div className="h-12 w-48 rounded-xl bg-stone-warm/40 animate-pulse" />
+              <div className="h-52 rounded-2xl bg-stone-warm/40 animate-pulse" />
+              <div className="h-40 rounded-2xl bg-stone-warm/40 animate-pulse" />
+            </div>
+            <div className="lg:w-96 h-80 rounded-2xl bg-stone-warm/40 animate-pulse" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!service) {
+    return (
+      <div className="bg-surface min-h-[calc(100vh-64px)] flex items-center justify-center">
+        <div className="text-center py-20">
+          <p className="text-sm text-ink-3">Jasa tidak ditemukan.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const { platformFee, total } = orderService.calculateTotals(service.price);
 
   if (isSuccess) {
     return (
-      <div className="min-h-[calc(100vh-64px)] flex flex-col items-center justify-center p-4">
+      <div className="min-h-[calc(100vh-64px)] flex flex-col items-center justify-center p-4 bg-surface">
         <motion.div 
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           className="text-center space-y-6"
         >
-          <div className="w-24 h-24 bg-brand rounded-full flex items-center justify-center mx-auto shadow-2xl shadow-brand/20">
+          <div className="w-24 h-24 bg-brand rounded-full flex items-center justify-center mx-auto shadow-[0_8px_32px_rgba(79,70,229,0.3)]">
             <CheckCircle2 className="h-12 w-12 text-white" />
           </div>
-          <h1 className="text-4xl font-heading font-black text-slate-900">Pembayaran Berhasil!</h1>
-          <p className="text-slate-500 max-w-sm mx-auto">
-            Terima kasih! Pesanan Anda telah dibuat dan penjual akan segera memproses kebutuhan Anda.
+          <h1 className="text-4xl font-heading font-extrabold text-ink">Pembayaran Berhasil!</h1>
+          <p className="text-ink-3 max-w-sm mx-auto text-sm leading-relaxed">
+            Terima kasih! Pesanan kamu telah dibuat dan penjual akan segera memproses kebutuhanmu.
           </p>
-          <div className="animate-pulse text-brand font-bold">Mengalihkan ke Dashboard...</div>
+          <div className="flex items-center justify-center gap-2 text-brand font-semibold text-sm">
+            <div className="h-3 w-3 border-2 border-brand/30 border-t-brand rounded-full animate-spin" />
+            Mengalihkan ke Dashboard...
+          </div>
         </motion.div>
       </div>
     );
   }
 
   return (
-    <div className="bg-slate-50 min-h-[calc(100vh-64px)] py-12">
+    <div className="bg-surface min-h-[calc(100vh-64px)] py-12">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex flex-col lg:flex-row gap-12">
-          {/* Main Content */}
-          <div className="flex-1 space-y-8">
-            <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
-               <h2 className="text-2xl font-heading font-black text-slate-900 mb-8 flex items-center gap-3">
-                 <ShoppingBag className="h-6 w-6 text-brand" /> Konfirmasi Pesanan
-               </h2>
-               
-               <div className="flex flex-col md:flex-row gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100">
-                  <div className="w-full md:w-48 aspect-video rounded-xl overflow-hidden shrink-0">
-                    <img src={service.thumbnail} alt={service.title} className="w-full h-full object-cover" />
-                  </div>
-                  <div className="flex-1 space-y-2">
-                    <h3 className="font-heading font-bold text-slate-900 text-lg leading-tight">{service.title}</h3>
-                    <div className="flex items-center gap-4 text-xs font-bold text-slate-400">
-                        <span className="bg-white px-2 py-1 rounded border border-slate-200">Estimasi: {service.deliveryTime} Hari</span>
-                        <span className="bg-white px-2 py-1 rounded border border-slate-200">Revisi: {service.revision}x</span>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xl font-heading font-black text-brand">Rp {service.price.toLocaleString('id-ID')}</p>
-                  </div>
-               </div>
 
-               <div className="mt-10 space-y-6">
-                 <div className="space-y-3">
-                    <label className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                      Kebutuhan Khusus <span className="text-red-500">*</span>
-                    </label>
-                    <textarea 
-                      required
-                      rows={5}
-                      placeholder="Jelaskan kebutuhan Anda secara detail agar penjual lebih mudah memproses pesanan..."
-                      className="w-full p-4 bg-white border border-slate-200 rounded-2xl focus:ring-2 focus:ring-brand focus:border-transparent transition-all outline-none text-sm"
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                    ></textarea>
-                    <p className="text-[10px] text-slate-400 font-medium italic">Sertakan link referensi atau instruksi khusus jika ada.</p>
-                 </div>
-               </div>
+          {/* Main Content */}
+          <div className="flex-1 space-y-6">
+
+            {/* Order Confirmation */}
+            <div className="card p-8">
+              <h2 className="text-xl font-heading font-extrabold text-ink mb-6 flex items-center gap-3">
+                <ShoppingBag className="h-5 w-5 text-brand" /> Konfirmasi Pesanan
+              </h2>
+               
+              <div className={clsx(
+                'flex flex-col md:flex-row gap-6 p-5 bg-surface rounded-2xl border border-stone-warm'
+              )}>
+                <div className="w-full md:w-48 aspect-video rounded-xl overflow-hidden shrink-0 bg-surface-2">
+                  {service.thumbnail && (
+                    <img src={service.thumbnail} alt={service.title} className="w-full h-full object-cover" />
+                  )}
+                </div>
+                <div className="flex-1 space-y-3">
+                  <h3 className="font-heading font-bold text-ink text-lg leading-tight">{service.title}</h3>
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <span className="badge-neutral text-xs">Estimasi: {service.deliveryTime} Hari</span>
+                    <span className="badge-neutral text-xs">Revisi: {service.revision}x</span>
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <p className="text-xl font-heading font-extrabold text-brand">
+                    Rp {Number(service.price).toLocaleString('id-ID')}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-8 space-y-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-ink flex items-center gap-1.5">
+                    Kebutuhan Khusus <span className="text-danger">*</span>
+                  </label>
+                  <textarea 
+                    required
+                    rows={5}
+                    placeholder="Jelaskan kebutuhan kamu secara detail agar penjual lebih mudah memproses pesanan..."
+                    className="input-field resize-none"
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                  />
+                  <p className="text-[11px] text-ink-4">Sertakan link referensi atau instruksi khusus jika ada.</p>
+                </div>
+              </div>
             </div>
 
-            <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
-              <h3 className="font-heading font-bold text-slate-900 mb-6 flex items-center gap-2">
+            {/* Payment Method */}
+            <div className="card p-8">
+              <h3 className="font-heading font-bold text-ink mb-5 flex items-center gap-2">
                 <CreditCard className="h-5 w-5 text-brand" /> Metode Pembayaran
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -118,11 +203,11 @@ export default function Checkout() {
                   { name: 'Midtrans Snap', desc: 'Auto Confirmation', active: true },
                 ].map((p, i) => (
                   <div key={i} className={clsx(
-                    "p-4 rounded-2xl border-2 transition-all cursor-pointer relative overflow-hidden",
-                    p.active ? "border-brand bg-brand/5" : "border-slate-100 hover:border-slate-200"
+                    'p-4 rounded-2xl border-2 transition-all cursor-pointer relative overflow-hidden',
+                    p.active ? 'border-brand bg-brand-light/50' : 'border-stone-warm hover:border-stone-warm/80'
                   )}>
-                    <p className="font-bold text-sm text-slate-900">{p.name}</p>
-                    <p className="text-[10px] text-slate-500">{p.desc}</p>
+                    <p className="font-semibold text-sm text-ink">{p.name}</p>
+                    <p className="text-[11px] text-ink-4 mt-0.5">{p.desc}</p>
                     {p.active && <CheckCircle2 className="absolute top-2 right-2 h-4 w-4 text-brand" />}
                   </div>
                 ))}
@@ -132,42 +217,62 @@ export default function Checkout() {
 
           {/* Checkout Summary */}
           <div className="lg:w-96">
-            <div className="bg-white rounded-3xl p-8 shadow-xl border border-slate-100 sticky top-24 space-y-8">
-              <h3 className="font-heading font-black text-slate-900">Ringkasan Pembayaran</h3>
+            <div className="card p-8 sticky top-24 space-y-6 shadow-[var(--shadow-strong)]">
+              <h3 className="font-heading font-extrabold text-ink">Ringkasan Pembayaran</h3>
               
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <div className="flex justify-between text-sm">
-                  <span className="text-slate-500">Harga Jasa</span>
-                  <span className="font-bold text-slate-900">Rp {service.price.toLocaleString('id-ID')}</span>
+                  <span className="text-ink-3">Harga Jasa</span>
+                  <span className="font-semibold text-ink">Rp {Number(service.price).toLocaleString('id-ID')}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <div className="flex items-center gap-1.5 text-slate-500">
-                    Biaya Platform (5%) <Info className="h-3 w-3" />
+                  <div className="flex items-center gap-1.5 text-ink-3">
+                    Biaya Platform (5%) <Info className="h-3.5 w-3.5 text-ink-4" />
                   </div>
-                  <span className="font-bold text-slate-900">Rp {platformFee.toLocaleString('id-ID')}</span>
+                  <span className="font-semibold text-ink">Rp {platformFee.toLocaleString('id-ID')}</span>
                 </div>
-                <div className="pt-4 border-t border-slate-100 flex justify-between">
-                  <span className="font-heading font-bold text-slate-900">Total Pembayaran</span>
-                  <span className="text-2xl font-heading font-black text-brand">Rp {total.toLocaleString('id-ID')}</span>
+                <div className="pt-4 border-t border-stone-warm flex justify-between">
+                  <span className="font-heading font-bold text-ink">Total Pembayaran</span>
+                  <span className="text-2xl font-heading font-extrabold text-brand">
+                    Rp {total.toLocaleString('id-ID')}
+                  </span>
                 </div>
               </div>
 
-              <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-3">
-                 <div className="flex items-center gap-3 text-emerald-600">
-                    <ShieldCheck className="h-5 w-5 shrink-0" />
-                    <span className="text-[10px] font-black uppercase tracking-widest">Aman & Terpercaya</span>
-                 </div>
-                 <p className="text-[10px] text-slate-500 leading-normal">
-                   JASAQ menjamin keamanan dana Anda. Pembayaran hanya akan diteruskan ke penjual setelah Anda mengonfirmasi hasil pekerjaan.
-                 </p>
+              {error && (
+                <div className="bg-red-50 p-4 rounded-2xl border border-red-200 space-y-2">
+                  <div className="flex items-center gap-2 text-red-600">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span className="text-xs font-semibold uppercase">Terjadi Error</span>
+                  </div>
+                  <p className="text-xs text-red-600">{error}</p>
+                </div>
+              )}
+
+              <div className="p-4 rounded-2xl bg-brand-light border border-brand/15 space-y-2">
+                <div className="flex items-center gap-2.5 text-brand">
+                  <ShieldCheck className="h-4 w-4 shrink-0" />
+                  <span className="text-xs font-semibold uppercase tracking-wide">Aman & Terpercaya</span>
+                </div>
+                <p className="text-[11px] text-ink-2 leading-relaxed">
+                  JASAQ menjamin keamanan dana kamu. Pembayaran hanya diteruskan ke penjual setelah kamu mengonfirmasi hasil pekerjaan.
+                </p>
               </div>
 
               <button 
                 onClick={handlePay}
                 disabled={isProcessing || !notes.trim()}
-                className="w-full bg-brand hover:bg-brand-dark text-white py-4 rounded-2xl font-black text-lg shadow-lg shadow-brand/20 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+                className="btn-primary w-full py-4 text-base disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isProcessing ? 'Memproses...' : 'Buat Pesanan & Bayar'} <ChevronRight className="h-5 w-5" />
+                {isProcessing ? (
+                  <>
+                    <Loader className="h-5 w-5 animate-spin" /> Memproses...
+                  </>
+                ) : (
+                  <>
+                    Buat Pesanan &amp; Bayar <ChevronRight className="h-5 w-5" />
+                  </>
+                )}
               </button>
             </div>
           </div>

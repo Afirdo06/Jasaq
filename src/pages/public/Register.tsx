@@ -1,133 +1,271 @@
 import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, User, ArrowRight, ShieldCheck, ShoppingBag, Rocket } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { useApp } from '../../App';
-import { motion } from 'motion/react';
-import { clsx } from 'clsx';
+import { toast } from '../../components/ui/Toast';
 
 export default function Register() {
   const navigate = useNavigate();
+  const { register } = useApp();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    // Simulate register with default role 'buyer'
-    const newUser = {
-      id: `USR-${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
-      name: (e.target as any).elements[0].value,
-      email: (e.target as any).elements[1].value,
-      role: 'buyer',
-      avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${Math.random()}`
-    };
-    // In a real app we'd save this to a DB. For this prototype we rely on the login simulation or local storage if needed.
-    // However, the login page usually has its own mock logic.
-    
-    setTimeout(() => {
+    setError('');
+
+    try {
+      const form = e.target as HTMLFormElement;
+      const elements = form.elements as any;
+
+      const name = (elements.namedItem('name') as HTMLInputElement)?.value ?? '';
+      const username = (elements.namedItem('username') as HTMLInputElement)?.value ?? '';
+      const email = (elements.namedItem('email') as HTMLInputElement)?.value ?? '';
+      const password = (elements.namedItem('password') as HTMLInputElement)?.value ?? '';
+      const passwordConfirmation = (elements.namedItem('password_confirmation') as HTMLInputElement)?.value ?? '';
+
+      if (password !== passwordConfirmation) {
+        setLoading(false);
+        setError('Konfirmasi kata sandi tidak cocok.');
+        return;
+      }
+
+      const user = await register({ name, username, email, password, password_confirmation: passwordConfirmation });
       setLoading(false);
-      navigate('/login');
-    }, 1500);
+      toast.success('Registrasi akun berhasil dilakukan.');
+      if (user) navigate('/buyer/dashboard');
+      else navigate('/login');
+    } catch (err: any) {
+      setLoading(false);
+      const msg = err?.message || err?.errors?.email?.[0] || 'Registrasi gagal. Silakan periksa kembali data yang diinputkan.';
+      setError(typeof msg === 'string' ? msg : JSON.stringify(msg));
+    }
   };
 
   return (
-    <div className="min-h-[calc(100vh-64px)] flex bg-white">
-      {/* Left side: Branding */}
-      <div className="hidden lg:flex w-1/2 bg-slate-900 p-20 flex-col justify-between relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-brand/20 rounded-full blur-3xl -mr-48 -mt-48"></div>
-        
-        <Link to="/" className="text-3xl font-heading font-black text-brand relative z-10">JASAQ</Link>
-        
-        <div className="relative z-10 space-y-8">
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-5xl font-heading font-black text-white leading-tight"
-          >
-            Bergabung Bersama <br /> Komunitas Profesional <br /> <span className="text-brand">Terbesar.</span>
-          </motion.h2>
-          
-          <p className="text-slate-400 text-lg max-w-sm">
-            Dapatkan akses ke ribuan jasa berkualitas dan mulai perjalanan digitalmu hari ini.
-          </p>
+    <div className="min-h-[calc(100vh-64px)] flex flex-col lg:flex-row">
 
-          <div className="flex -space-x-4">
-            {[1, 2, 3, 4, 5].map(i => (
-              <div key={i} className="w-12 h-12 rounded-full border-4 border-slate-900 bg-slate-800 overflow-hidden">
-                <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${i}`} alt="user" />
+      {/* ── Left panel ──────────────────────────────── */}
+      <div className="hidden lg:flex lg:w-[45%] xl:w-2/5 bg-surface-2 flex-col p-12 xl:p-16 relative overflow-hidden border-r border-stone-warm">
+        <div className="absolute inset-0 bg-lines opacity-50 pointer-events-none" />
+
+        {/* Logo */}
+        <Link to="/" className="relative z-10 flex items-center gap-2.5">
+          <div className="w-8 h-8 bg-brand rounded-lg flex items-center justify-center">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M9 2L15 5.5V12.5L9 16L3 12.5V5.5L9 2Z" stroke="white" strokeWidth="1.5" strokeLinejoin="round" fill="none"/>
+              <path d="M9 2V9M9 9L15 5.5M9 9L3 5.5" stroke="white" strokeWidth="1.5" strokeLinejoin="round"/>
+            </svg>
+          </div>
+          <span className="text-xl font-heading font-extrabold text-ink">JASAQ</span>
+        </Link>
+
+        {/* Center */}
+        <div className="relative z-10 my-auto py-12 space-y-8">
+          <div className="h-px w-12 bg-brand" />
+          <div className="space-y-3">
+            <h2 className="text-3xl xl:text-4xl font-heading font-extrabold text-ink leading-tight">
+              Bergabung dan<br />mulai bertransaksi.
+            </h2>
+            <p className="text-sm text-ink-3 leading-relaxed max-w-xs">
+              Daftar sebagai Buyer dalam 30 detik. Kamu bisa upgrade menjadi Seller kapan saja.
+            </p>
+          </div>
+
+          {/* Mini stats */}
+          <div className="grid grid-cols-2 gap-3">
+            {[
+              { value: '5.000+', label: 'Seller aktif' },
+              { value: '12.000+', label: 'Pilihan jasa' },
+              { value: '4,9★', label: 'Rating platform' },
+              { value: 'Gratis', label: 'Biaya pendaftaran' },
+            ].map(s => (
+              <div key={s.label} className="p-4 bg-white rounded-2xl border border-stone-warm">
+                <p className="text-lg font-heading font-extrabold text-ink">{s.value}</p>
+                <p className="text-xs text-ink-4 mt-0.5">{s.label}</p>
               </div>
             ))}
-            <div className="w-12 h-12 rounded-full border-4 border-slate-900 bg-brand flex items-center justify-center text-xs font-black text-white">
-              +5K
-            </div>
           </div>
         </div>
 
-        <div className="relative z-10 flex gap-6 text-slate-500 text-xs font-bold uppercase tracking-widest">
-          <span>Trusted by Pros</span>
-          <span>Secure Payments</span>
-          <span>24/7 Support</span>
-        </div>
+        <p className="relative z-10 text-xs text-ink-4 font-medium">
+          © 2026 JASAQ
+        </p>
       </div>
 
-      {/* Right side: Register Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 md:p-16">
-        <div className="max-w-md w-full space-y-10">
-          <div>
-            <h1 className="text-4xl font-heading font-black text-slate-900 mb-2 tracking-tighter">Buat Akun</h1>
-            <p className="text-slate-500 font-medium text-sm">Bergabunglah sebagai Buyer untuk mulai menjelajahi jasa terbaik.</p>
+      {/* ── Right panel: form ───────────────────────── */}
+      <div className="flex-1 flex items-center justify-center px-6 py-12 bg-surface">
+        <div className="w-full max-w-md">
+
+          {/* Header */}
+          <div className="mb-8">
+            {/* Mobile logo */}
+            <Link to="/" className="flex lg:hidden items-center gap-2 mb-6">
+              <div className="w-7 h-7 bg-brand rounded-lg flex items-center justify-center">
+                <svg width="15" height="15" viewBox="0 0 18 18" fill="none">
+                  <path d="M9 2L15 5.5V12.5L9 16L3 12.5V5.5L9 2Z" stroke="white" strokeWidth="1.5" strokeLinejoin="round" fill="none"/>
+                  <path d="M9 2V9M9 9L15 5.5M9 9L3 5.5" stroke="white" strokeWidth="1.5" strokeLinejoin="round"/>
+                </svg>
+              </div>
+              <span className="text-lg font-heading font-extrabold text-ink">JASAQ</span>
+            </Link>
+            <h1 className="text-2xl font-heading font-extrabold text-ink mb-1">Buat Akun</h1>
+            <p className="text-sm text-ink-3">
+              Sudah punya akun?{' '}
+              <Link to="/login" className="text-brand font-semibold hover:underline">
+                Masuk sekarang
+              </Link>
+            </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-sm font-bold text-slate-700">Nama Lengkap</label>
-                <div className="relative">
-                  <input type="text" required placeholder="John Doe" className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand outline-none transition-all font-medium" />
-                  <User className="absolute left-4 top-3.5 h-5 w-5 text-slate-400" />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-bold text-slate-700">Email Utama</label>
-                <div className="relative">
-                  <input type="email" required placeholder="nama@email.com" className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand outline-none transition-all font-medium" />
-                  <Mail className="absolute left-4 top-3.5 h-5 w-5 text-slate-400" />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-bold text-slate-700">Kata Sandi</label>
-                <div className="relative">
-                  <input type="password" required placeholder="••••••••" className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand outline-none transition-all font-medium" />
-                  <Lock className="absolute left-4 top-3.5 h-5 w-5 text-slate-400" />
-                </div>
+          {/* Error */}
+          {error && (
+            <div className="mb-5 flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-xl">
+              <div className="h-1.5 w-1.5 rounded-full bg-red-500 shrink-0 mt-1.5" />
+              <p className="text-sm text-red-700 font-medium">{error}</p>
+            </div>
+          )}
+
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            {/* Name */}
+            <div className="space-y-1.5">
+              <label htmlFor="reg-name" className="text-sm font-semibold text-ink">Nama Lengkap</label>
+              <div className="relative">
+                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-4 pointer-events-none" />
+                <input
+                  id="reg-name"
+                  name="name"
+                  type="text"
+                  required
+                  autoComplete="name"
+                  placeholder="John Doe"
+                  className="input-field pl-10"
+                />
               </div>
             </div>
 
-            <div className="p-4 bg-brand/5 border border-brand/10 rounded-2xl flex items-start gap-3">
-              <ShieldCheck className="h-5 w-5 text-brand shrink-0 mt-0.5" />
-              <p className="text-[10px] text-brand/70 font-bold leading-relaxed uppercase tracking-wider">
-                Anda akan terdaftar sebagai <span className="text-brand">Buyer</span>. Untuk menjadi <span className="text-brand">Seller</span>, Anda dapat mengajukan permohonan melalui dashboard setelah login.
+            {/* Username */}
+            <div className="space-y-1.5">
+              <label htmlFor="reg-username" className="text-sm font-semibold text-ink">Nama Pengguna</label>
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-4 text-sm font-medium pointer-events-none">@</span>
+                <input
+                  id="reg-username"
+                  name="username"
+                  type="text"
+                  required
+                  autoComplete="username"
+                  placeholder="johndoe123"
+                  className="input-field pl-8"
+                />
+              </div>
+            </div>
+
+            {/* Email */}
+            <div className="space-y-1.5">
+              <label htmlFor="reg-email" className="text-sm font-semibold text-ink">Email</label>
+              <div className="relative">
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-4 pointer-events-none" />
+                <input
+                  id="reg-email"
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder="nama@email.com"
+                  className="input-field pl-10"
+                />
+              </div>
+            </div>
+
+            {/* Password */}
+            <div className="space-y-1.5">
+              <label htmlFor="reg-password" className="text-sm font-semibold text-ink">Kata Sandi</label>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-4 pointer-events-none" />
+                <input
+                  id="reg-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="new-password"
+                  placeholder="Min. 8 karakter"
+                  className="input-field pl-10 pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(p => !p)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-4 hover:text-ink transition-colors"
+                  aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            {/* Password confirmation */}
+            <div className="space-y-1.5">
+              <label htmlFor="reg-password-confirmation" className="text-sm font-semibold text-ink">Konfirmasi Kata Sandi</label>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-4 pointer-events-none" />
+                <input
+                  id="reg-password-confirmation"
+                  name="password_confirmation"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="new-password"
+                  placeholder="Ulangi kata sandi"
+                  className="input-field pl-10"
+                />
+              </div>
+            </div>
+
+            {/* Info box */}
+            <div className="flex items-start gap-3 p-3.5 bg-brand-light rounded-xl border border-brand/15">
+              <div className="h-1.5 w-1.5 rounded-full bg-brand shrink-0 mt-1.5" />
+              <p className="text-xs text-ink-2 leading-relaxed">
+                Kamu akan terdaftar sebagai <strong>Buyer</strong>. Untuk berjualan, ajukan permohonan Seller melalui dashboard setelah login.
               </p>
             </div>
 
-            <div className="flex items-start gap-2">
-              <input type="checkbox" required className="mt-1 w-4 h-4 rounded text-brand focus:ring-brand" />
-              <p className="text-[11px] text-slate-500 leading-normal font-medium">
-                Saya menyetujui semua <Link to="/terms" className="text-brand font-bold hover:underline">Syarat & Ketentuan</Link> serta <Link to="/privacy" className="text-brand font-bold hover:underline">Kebijakan Privasi</Link> JASAQ.
-              </p>
-            </div>
+            {/* Terms */}
+            <label className="flex items-start gap-2.5 cursor-pointer group">
+              <input
+                type="checkbox"
+                required
+                className="mt-0.5 h-4 w-4 rounded border-stone-warm text-brand focus:ring-brand/30 focus:ring-2 shrink-0"
+              />
+              <span className="text-xs text-ink-3 leading-relaxed group-hover:text-ink-2 transition-colors">
+                Saya menyetujui{' '}
+                <Link to="/terms" className="text-brand font-semibold hover:underline">Syarat & Ketentuan</Link>
+                {' '}serta{' '}
+                <Link to="/privacy" className="text-brand font-semibold hover:underline">Kebijakan Privasi</Link>{' '}
+                JASAQ.
+              </span>
+            </label>
 
-            <button 
-              type="submit" 
+            {/* Submit */}
+            <button
+              type="submit"
               disabled={loading}
-              className="w-full bg-brand hover:bg-brand-dark text-white py-4 rounded-2xl font-black text-lg shadow-xl shadow-brand/20 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full btn-primary py-3.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {loading ? 'Membuat Akun...' : 'Daftar Sekarang'} <ArrowRight className="h-5 w-5" />
+              {loading ? (
+                <>
+                  <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  Membuat akun...
+                </>
+              ) : (
+                <>
+                  Daftar Sekarang — Gratis
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
             </button>
           </form>
-
-          <footer className="text-center text-sm text-slate-500 font-medium">
-            Sudah punya akun JASAQ? <Link to="/login" className="text-brand font-black hover:underline ml-1">Masuk Sekarang</Link>
-          </footer>
         </div>
       </div>
     </div>

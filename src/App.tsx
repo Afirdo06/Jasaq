@@ -1,97 +1,42 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
+import { BrowserRouter as Router } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import type { User } from './types';
+import { authService } from './services/auth.service';
 
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { useState, createContext, useContext, useEffect } from 'react';
-import { User } from './types';
-
-// Pages
-import Home from './pages/public/Home';
-import BrowseServices from './pages/public/BrowseServices';
-import ServiceDetail from './pages/public/ServiceDetail';
-import Checkout from './pages/public/Checkout';
-import Login from './pages/public/Login';
-import Register from './pages/public/Register';
-import BuyerDashboard from './pages/buyer/BuyerDashboard';
-import BecomeSeller from './pages/buyer/BecomeSeller';
-import SellerDashboard from './pages/seller/SellerDashboard';
-import CreateService from './pages/seller/CreateService';
-import Wallet from './pages/seller/Wallet';
-import AdminDashboard from './pages/admin/AdminDashboard';
-import AdminLogin from './pages/admin/AdminLogin';
-import Chat from './pages/shared/Chat';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
+import { AppContext, useApp } from './context/AppContext';
+import AppRoutes from './routes/AppRoutes';
+import ToastContainer from './components/ui/Toast';
 
-interface AppContextType {
-  user: User | null;
-  login: (email: string) => Promise<void>;
-  logout: () => void;
-  isLoading: boolean;
-}
-
-const AppContext = createContext<AppContextType | undefined>(undefined);
-
-export const useApp = () => {
-  const context = useContext(AppContext);
-  if (!context) throw new Error('useApp must be used within AppProvider');
-  return context;
-};
+export { useApp };
 
 function AppContent() {
   const { user, isLoading } = useApp();
-  
-  if (isLoading) return <div className="h-screen flex items-center justify-center font-heading text-xl">JASAQ...</div>;
 
-  const isAdminLogin = window.location.pathname === '/admin/login';
+  if (isLoading) return (
+    <div className="h-screen flex items-center justify-center">
+      <div className="flex items-center gap-3">
+        <div className="w-7 h-7 bg-brand rounded-lg flex items-center justify-center">
+          <svg width="15" height="15" viewBox="0 0 18 18" fill="none">
+            <path d="M9 2L15 5.5V12.5L9 16L3 12.5V5.5L9 2Z" stroke="white" strokeWidth="1.5" strokeLinejoin="round" fill="none"/>
+            <path d="M9 2V9M9 9L15 5.5M9 9L3 5.5" stroke="white" strokeWidth="1.5" strokeLinejoin="round"/>
+          </svg>
+        </div>
+        <span className="font-heading font-extrabold text-ink text-lg">JASAQ</span>
+      </div>
+    </div>
+  );
+
 
   return (
     <div className="flex flex-col min-h-screen">
-      {!isAdminLogin && <Navbar />}
+      <Navbar />
       <main className="flex-grow">
-        <Routes>
-          {/* Public Routes */}
-          <Route path="/" element={<Home />} />
-          <Route path="/services" element={<BrowseServices />} />
-          <Route path="/services/:slug" element={<ServiceDetail />} />
-          <Route path="/chat/:userId" element={user ? <Chat /> : <Navigate to="/login" />} />
-          <Route path="/buyer/messages" element={user ? <Chat /> : <Navigate to="/login" />} />
-          <Route path="/seller/messages" element={user ? <Chat /> : <Navigate to="/login" />} />
-          <Route path="/checkout/:serviceId" element={<Checkout />} />
-          <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
-          <Route path="/admin/login" element={user?.role === 'admin' ? <Navigate to="/admin" /> : <AdminLogin />} />
-          <Route path="/register" element={user ? <Navigate to="/" /> : <Register />} />
-
-          {/* Guarded Routes */}
-          <Route 
-            path="/buyer/*" 
-            element={user?.role === 'buyer' ? <BuyerDashboard /> : <Navigate to="/login" />} 
-          />
-          <Route 
-            path="/buyer/become-seller" 
-            element={user?.role === 'buyer' ? <BecomeSeller /> : <Navigate to="/login" />} 
-          />
-          <Route 
-            path="/seller/*" 
-            element={user?.role === 'seller' ? <SellerDashboard /> : <Navigate to="/login" />} 
-          />
-          <Route 
-            path="/seller/services/create" 
-            element={user?.role === 'seller' ? <CreateService /> : <Navigate to="/login" />} 
-          />
-          <Route 
-            path="/seller/wallet" 
-            element={user?.role === 'seller' ? <Wallet /> : <Navigate to="/login" />} 
-          />
-          <Route 
-            path="/admin/*" 
-            element={user?.role === 'admin' ? <AdminDashboard /> : <Navigate to="/admin/login" />} 
-          />
-        </Routes>
+        <AppRoutes user={user} />
       </main>
-      {!isAdminLogin && <Footer />}
+      <Footer />
+      <ToastContainer />
     </div>
   );
 }
@@ -101,36 +46,68 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check for persisted user
-    const savedUser = localStorage.getItem('jasaq_user');
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
-    }
-    setIsLoading(false);
+    const restoreSession = async () => {
+      const savedUser = authService.getUser();
+      const hasSessionCookie = document.cookie.includes('laravel_session') || document.cookie.includes('XSRF-TOKEN');
+      const shouldVerify = Boolean(savedUser || hasSessionCookie);
+
+      if (shouldVerify) {
+        const verifiedUser = await authService.checkAuth();
+        setUser(verifiedUser);
+      }
+
+      setIsLoading(false);
+    };
+
+    restoreSession();
   }, []);
 
-  const login = async (email: string) => {
+  const login = async (email: string, password: string) => {
     try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      });
-      const data = await res.json();
-      setUser(data);
-      localStorage.setItem('jasaq_user', JSON.stringify(data));
+      const user = await authService.login(email, password);
+      setUser(user);
+      return user;
     } catch (error) {
       console.error('Login failed', error);
+      throw error;
     }
   };
 
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem('jasaq_user');
+  const register = async (data: { name: string; username: string; email: string; password: string; password_confirmation?: string }) => {
+    try {
+      const user = await authService.register(data);
+      setUser(user);
+      return user;
+    } catch (error) {
+      console.error('Register failed', error);
+      throw error;
+    }
+  };
+
+  const logout = async () => {
+    try {
+      await authService.logout();
+    } finally {
+      setUser(null);
+    }
+  };
+
+  const updateProfile = async (data: FormData) => {
+    const updated = await authService.updateProfile(data);
+    setUser(updated);
+    return updated;
   };
 
   return (
-    <AppContext.Provider value={{ user, login, logout, isLoading }}>
+    <AppContext.Provider value={{
+      user,
+      isAuthenticated: !!user,
+      login,
+      register,
+      logout,
+      updateProfile,
+      isLoading
+    }}>
       <Router>
         <AppContent />
       </Router>

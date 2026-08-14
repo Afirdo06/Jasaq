@@ -1,139 +1,241 @@
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { LayoutDashboard, Wallet, ShoppingCart, Star, TrendingUp, ChevronRight, MoreVertical } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import {
+  Activity,
+  LayoutGrid,
+  ShoppingCart,
+  MessageSquare,
+  Landmark,
+  FileText,
+  DollarSign,
+  Star,
+  Clock,
+} from 'lucide-react';
 import { useApp } from '../../App';
-import { MOCK_USERS } from '../../lib/mockData';
+import { sellerDashboardService } from '../../services/sellerDashboard.service';
+import type { SellerDashboardResponse } from '../../api/sellerDashboard.api';
+import SellerOrders from './SellerOrders';
+import SellerPayouts from './SellerPayouts';
+import SellerBankAccounts from './SellerBankAccounts';
+import SellerServices from './SellerServices';
+import { Link } from 'react-router-dom';
 
-const data = [
-  { name: 'Sen', income: 400000 },
-  { name: 'Sel', income: 300000 },
-  { name: 'Rab', income: 200000 },
-  { name: 'Kam', income: 278000 },
-  { name: 'Jum', income: 189000 },
-  { name: 'Sab', income: 239000 },
-  { name: 'Min', income: 349000 },
-];
+import { ResponsiveContainer, LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts';
 
 export default function SellerDashboard() {
   const { user } = useApp();
+  const [activeTab, setActiveTab] = useState<'Dashboard' | 'Kelola Jasa' | 'Pesanan' | 'Chat' | 'Data Rekening' | 'Riwayat Pencairan'>('Dashboard');
+  const [data, setData] = useState<SellerDashboardResponse | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const stats = [
-    { label: 'Penghasilan', value: 'Rp 8.5M', icon: <Wallet className="h-5 w-5 text-emerald-500" />, bg: 'bg-emerald-50' },
-    { label: 'Pesanan Baru', value: '5', icon: <ShoppingCart className="h-5 w-5 text-blue-500" />, bg: 'bg-blue-50' },
-    { label: 'Pesanan Aktif', value: '12', icon: <TrendingUp className="h-5 w-5 text-indigo-500" />, bg: 'bg-indigo-50' },
-    { label: 'Rating', value: '4.9', icon: <Star className="h-5 w-5 text-amber-500" />, bg: 'bg-amber-50' },
-  ];
+  useEffect(() => {
+    setLoading(true);
+    sellerDashboardService
+      .fetchDashboard()
+      .then((d) => setData(d))
+      .catch(() => setData(null))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const sidebarItems = useMemo(
+    () => [
+      { name: 'Dashboard', icon: <Activity className="h-5 w-5" /> },
+      { name: 'Kelola Jasa', icon: <LayoutGrid className="h-5 w-5" /> },
+      { name: 'Pesanan', icon: <ShoppingCart className="h-5 w-5" /> },
+
+
+
+      { name: 'Chat', icon: <MessageSquare className="h-5 w-5" />, to: '/seller/messages/0' },
+      { name: 'Data Rekening', icon: <Landmark className="h-5 w-5" /> },
+      { name: 'Riwayat Pencairan', icon: <FileText className="h-5 w-5" /> },
+    ],
+    []
+  );
+
+  const stats = data?.stats;
+  const ordersChart = data?.charts?.orders_per_month;
+  const incomeChart = data?.charts?.income_per_month;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-10">
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-        <div>
-          <h1 className="text-3xl font-heading font-black text-slate-900">Selamat datang, {user?.name}! 🎉</h1>
-          <p className="text-slate-500">Berikut ikhtisar performa penjualan jasamu minggu ini.</p>
-        </div>
-        <Link to="/seller/services/create" className="btn-primary flex items-center gap-2">
-          Tambahkan Jasa Baru
-        </Link>
-      </header>
-
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-        {stats.map((stat, i) => (
-          <Link 
-            key={i} 
-            to={stat.label === 'Penghasilan' ? '/seller/wallet' : '#'}
-            className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 block transition-all hover:shadow-md active:scale-95"
-          >
-            <div className={`w-10 h-10 ${stat.bg} rounded-xl flex items-center justify-center mb-4 transition-transform hover:scale-110`}>
-              {stat.icon}
-            </div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">{stat.label}</p>
-            <p className="text-2xl font-black text-slate-900">{stat.value}</p>
-          </Link>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-        {/* Income Chart */}
-        <div className="lg:col-span-2 bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
-           <div className="flex items-center justify-between mb-8">
-             <h3 className="font-heading font-bold text-slate-900">Performa Pendapatan (7 Hari Terakhir)</h3>
-             <select className="bg-slate-50 border-none rounded-lg text-xs font-bold text-slate-500 px-3 py-1.5 focus:ring-1 focus:ring-brand">
-               <option>Mingguan</option>
-               <option>Bulanan</option>
-             </select>
-           </div>
-           <div className="h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#1DBF73" stopOpacity={0.1}/>
-                      <stop offset="95%" stopColor="#1DBF73" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94a3b8', fontWeight: 600 }} />
-                  <YAxis hide />
-                  <Tooltip 
-                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', fontWeight: 'bold' }}
-                    itemStyle={{ color: '#1DBF73' }}
-                  />
-                  <Area type="monotone" dataKey="income" stroke="#1DBF73" strokeWidth={4} fillOpacity={1} fill="url(#colorIncome)" />
-                </AreaChart>
-              </ResponsiveContainer>
-           </div>
+    <div className="flex bg-surface min-h-screen">
+      <aside className="w-64 bg-white border-r border-stone-warm hidden lg:flex flex-col p-6 sticky top-16 h-[calc(100vh-64px)]">
+        <div className="space-y-2">
+          {sidebarItems.map((item) => (
+            <button
+              key={item.name}
+              onClick={() => {
+                if (item.to) {
+                  // for external pages (create service)
+                  window.location.href = item.to;
+                } else {
+                  setActiveTab(item.name as any);
+                }
+              }}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all ${
+                activeTab === item.name ? 'bg-ink text-white shadow-lg shadow-stone-warm/40' : 'text-ink-2 hover:bg-surface'
+              }`}
+            >
+              {item.icon} {item.name}
+            </button>
+          ))}
         </div>
 
-        {/* Recent Orders */}
-        <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 space-y-8">
-          <div className="flex items-center justify-between">
-            <h3 className="font-heading font-bold text-slate-900">Pesanan Masuk</h3>
-            <button className="text-brand text-xs font-bold hover:underline">Lihat Semua</button>
+        <div className="mt-auto p-4 bg-surface rounded-2xl border border-stone-warm">
+          <p className="text-[10px] font-black text-ink-4 uppercase tracking-widest mb-2">Seller</p>
+          <p className="text-xs font-bold text-ink-2 truncate">{user?.name}</p>
+          <div className="flex items-center gap-2 text-xs font-bold text-success mt-1">
+            <span className="w-2 h-2 bg-success rounded-full animate-pulse" /> Online
           </div>
-          
-          <div className="space-y-6">
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} className="flex items-center gap-4 group">
-                <div className="w-12 h-12 rounded-2xl bg-brand-light flex items-center justify-center text-brand font-bold text-xs shrink-0 group-hover:bg-brand group-hover:text-white transition-all">
-                  #{i}
+        </div>
+      </aside>
+
+      <main className="flex-1 p-8 overflow-y-auto">
+        {activeTab === 'Dashboard' && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+            <header className="mb-8">
+              <h1 className="text-3xl font-heading font-black text-ink">Seller Dashboard</h1>
+              <p className="text-ink-3">Pantau performa jasa, pendapatan, rating, dan aktivitas terbaru.</p>
+            </header>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6 mb-8">
+              <div className="bg-white p-6 rounded-3xl shadow-sm border border-stone-warm">
+                <div className="w-10 h-10 bg-stone-warm rounded-xl flex items-center justify-center mb-4">
+                  <LayoutGrid className="h-5 w-5 text-ink" />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-slate-900 truncate">Buyer #{i}</p>
-                  <p className="text-xs text-slate-500">Logo Design Package</p>
-                </div>
-                <button className="p-2 text-slate-300 hover:text-slate-600">
-                  <MoreVertical className="h-4 w-4" />
-                </button>
+                <p className="text-xs font-bold text-ink-4 uppercase tracking-widest mb-1">Total Jasa</p>
+                <p className="text-2xl font-black text-ink">{loading ? '...' : stats?.total_services ?? 0}</p>
               </div>
-            ))}
-          </div>
-        </div>
 
-        <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 space-y-8">
-            <div className="flex items-center justify-between">
-                <h3 className="font-heading font-bold text-slate-900">Pesan Baru</h3>
-                <button className="text-brand text-xs font-bold hover:underline">Lihat Semua</button>
+              <div className="bg-white p-6 rounded-3xl shadow-sm border border-stone-warm">
+                <div className="w-10 h-10 bg-stone-warm rounded-xl flex items-center justify-center mb-4">
+                  <ShoppingCart className="h-5 w-5 text-ink" />
+                </div>
+                <p className="text-xs font-bold text-ink-4 uppercase tracking-widest mb-1">Pesanan Aktif</p>
+                <p className="text-2xl font-black text-ink">{loading ? '...' : stats?.active_orders ?? 0}</p>
+              </div>
+
+              <div className="bg-white p-6 rounded-3xl shadow-sm border border-stone-warm">
+                <div className="w-10 h-10 bg-stone-warm rounded-xl flex items-center justify-center mb-4">
+                  <Activity className="h-5 w-5 text-ink" />
+                </div>
+                <p className="text-xs font-bold text-ink-4 uppercase tracking-widest mb-1">Pesanan Selesai</p>
+                <p className="text-2xl font-black text-ink">{loading ? '...' : stats?.finished_orders ?? 0}</p>
+              </div>
+
+              <div className="bg-white p-6 rounded-3xl shadow-sm border border-stone-warm">
+                <div className="w-10 h-10 bg-stone-warm rounded-xl flex items-center justify-center mb-4">
+                  <DollarSign className="h-5 w-5 text-ink" />
+                </div>
+                <p className="text-xs font-bold text-ink-4 uppercase tracking-widest mb-1">Pendapatan</p>
+                <p className="text-2xl font-black text-ink">
+                  {loading ? '...' : `Rp ${(stats?.income_total ?? 0).toLocaleString('id-ID')}`}
+                </p>
+              </div>
+
+              <div className="bg-white p-6 rounded-3xl shadow-sm border border-stone-warm">
+                <div className="w-10 h-10 bg-stone-warm rounded-xl flex items-center justify-center mb-4">
+                  <Star className="h-5 w-5 text-ink" />
+                </div>
+                <p className="text-xs font-bold text-ink-4 uppercase tracking-widest mb-1">Rating</p>
+                <p className="text-2xl font-black text-ink">{loading ? '...' : stats?.avg_rating ?? 0}</p>
+              </div>
+
+              <div className="bg-white p-6 rounded-3xl shadow-sm border border-stone-warm">
+                <div className="w-10 h-10 bg-stone-warm rounded-xl flex items-center justify-center mb-4">
+                  <Clock className="h-5 w-5 text-ink" />
+                </div>
+                <p className="text-xs font-bold text-ink-4 uppercase tracking-widest mb-1">Jumlah Ulasan</p>
+                <p className="text-2xl font-black text-ink">{loading ? '...' : stats?.total_reviews ?? 0}</p>
+              </div>
             </div>
-            <div className="space-y-4">
-                {MOCK_USERS.filter(u => u.role === 'buyer').slice(0, 3).map(b => (
-                    <Link 
-                        key={b.id} 
-                        to={`/chat/${b.id}`}
-                        className="flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-50 transition-all border border-transparent hover:border-slate-100"
-                    >
-                        <img src={b.avatar} className="w-10 h-10 rounded-full bg-slate-100" />
-                        <div className="flex-1 min-w-0">
-                            <p className="text-sm font-bold text-slate-900 truncate">{b.name}</p>
-                            <p className="text-xs text-slate-500 truncate">Apakah bisa dinegosiasi?</p>
-                        </div>
-                        <span className="w-2 h-2 bg-brand rounded-full"></span>
-                    </Link>
-                ))}
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+              <div className="bg-white p-8 rounded-3xl shadow-sm border border-stone-warm">
+                <h3 className="font-heading font-bold text-ink mb-5">Grafik Pesanan per Bulan</h3>
+                {loading || !ordersChart ? (
+                  <div className="h-56 flex items-center justify-center text-ink-4">...</div>
+                ) : (
+                  <div className="h-56">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={ordersChart.labels.map((l, idx) => ({ label: l, value: ordersChart.values[idx] ?? 0 }))}>
+                        <XAxis dataKey="label" stroke="#94a3b8" fontSize={11} />
+                        <YAxis stroke="#94a3b8" fontSize={11} />
+                        <Tooltip />
+                        <Bar dataKey="value" fill="#111827" radius={[8, 8, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-white p-8 rounded-3xl shadow-sm border border-stone-warm">
+                <h3 className="font-heading font-bold text-ink mb-5">Grafik Pendapatan per Bulan</h3>
+                {loading || !incomeChart ? (
+                  <div className="h-56 flex items-center justify-center text-ink-4">...</div>
+                ) : (
+                  <div className="h-56">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={incomeChart.labels.map((l, idx) => ({ label: l, value: incomeChart.values[idx] ?? 0 }))}>
+                        <XAxis dataKey="label" stroke="#94a3b8" fontSize={11} />
+                        <YAxis stroke="#94a3b8" fontSize={11} />
+                        <Tooltip formatter={(v) => `Rp ${(Number(v) || 0).toLocaleString('id-ID')}`} />
+                        <Line type="monotone" dataKey="value" stroke="#16a34a" strokeWidth={3} dot={false} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </div>
             </div>
-        </div>
-      </div>
+
+            <div className="bg-white p-8 rounded-3xl shadow-sm border border-stone-warm">
+              <div className="flex items-center justify-between gap-4 mb-5">
+                <h3 className="font-heading font-bold text-ink">Informasi Terkini</h3>
+                <Link to="/seller/messages" className="text-xs font-black text-brand uppercase tracking-widest">Lihat Semua</Link>
+              </div>
+
+              {loading ? (
+                <div className="h-40 flex items-center justify-center text-ink-4">...</div>
+              ) : (
+                <div className="space-y-3">
+                  {(data?.latest ?? []).map((it, idx) => (
+                    <div key={idx} className="p-4 rounded-2xl border border-stone-warm hover:bg-surface/50 transition-colors flex items-start gap-4">
+                      <div className="w-10 h-10 rounded-2xl bg-stone-warm flex items-center justify-center flex-shrink-0">
+                        <span className="text-[10px] font-black text-ink-2 uppercase tracking-widest">{it.type}</span>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-ink truncate">{it.title}</p>
+                        <p className="text-xs text-ink-3 mt-1">{it.message}</p>
+                      </div>
+                      <div className="ml-auto text-[10px] font-bold text-ink-4">{it.created_at ? new Date(it.created_at).toLocaleString('id-ID') : ''}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+
+        {activeTab === 'Kelola Jasa' && <SellerServices />}
+        {activeTab === 'Pesanan' && <SellerOrders />}
+        {activeTab === 'Data Rekening' && <SellerBankAccounts />}
+        {activeTab === 'Riwayat Pencairan' && <SellerPayouts />}
+
+
+        {activeTab === 'Chat' && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <div className="bg-white p-8 rounded-3xl shadow-sm border border-stone-warm">
+              <h3 className="font-heading font-black text-ink mb-2">Chat</h3>
+              <p className="text-ink-3 text-sm">Buka messenger chat dari sidebar untuk memilih percakapan.</p>
+              <Link to="/seller/messages/0" className="mt-4 inline-flex items-center px-6 py-3 bg-brand hover:bg-brand-dark text-white rounded-2xl font-black text-xs uppercase tracking-widest">
+                Buka Chat
+              </Link>
+            </div>
+          </motion.div>
+        )}
+
+
+      </main>
     </div>
   );
 }
+

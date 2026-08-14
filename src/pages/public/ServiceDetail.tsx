@@ -1,308 +1,538 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useState, useEffect, useMemo } from 'react';
-import { Star, Clock, RotateCcw, ShieldCheck, Heart, Share2, ChevronRight, MessageCircle, MapPin, Calendar } from 'lucide-react';
-import { SERVICES, MOCK_USERS, CATEGORIES } from '../../lib/mockData';
+import { Star, Clock, RotateCcw, ShieldCheck, Heart, Share2, ChevronRight, MessageCircle, MapPin, Calendar, Package } from 'lucide-react';
 import { useApp } from '../../App';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'motion/react';
+import { serviceService } from '../../services/service.service';
+import { toast } from '../../components/ui/Toast';
+import { reviewSummaryApi } from '../../api/reviewSummary.api';
+
 
 export default function ServiceDetail() {
   const { slug } = useParams();
   const { user } = useApp();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('deskripsi');
-  
-  // Logic to find service in both mock and local storage
-  const service = useMemo(() => {
-    const localServices = JSON.parse(localStorage.getItem('jasaq_local_services') || '[]');
-    const allServices = [...localServices, ...SERVICES];
-    return allServices.find(s => s.slug === slug);
+
+  const [service, setService] = useState<any | undefined>(undefined);
+  const [isLoading, setIsLoading] = useState(true);
+  const [activeImage, setActiveImage] = useState<string>('');
+  const [isLiked, setIsLiked] = useState(false);
+
+  useEffect(() => {
+    if (slug) {
+      serviceService.getServiceBySlug(slug).then(res => {
+        setService(res);
+        if (res) setActiveImage(res.thumbnail);
+        setIsLoading(false);
+      }).catch(() => setIsLoading(false));
+    }
   }, [slug]);
 
-  // Flexibility for seller info
-  const seller = useMemo(() => {
-    if (!service) return null;
-    const serviceUserId = (service as any).userId || (service as any).sellerId;
-    const mockSeller = MOCK_USERS.find(u => u.id === serviceUserId);
-    if (mockSeller) return mockSeller;
-    
-    return {
-      name: (service as any).sellerName || 'Seller',
-      avatar: (service as any).sellerAvatar || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100',
-      bio: (service as any).description?.slice(0, 100) + '...',
-      id: serviceUserId
-    };
+  // Only use real images from the API
+  const gallery = useMemo(() => {
+    if (!service) return [];
+    const imgs: string[] = [];
+    if (service.thumbnail) imgs.push(service.thumbnail);
+    if (Array.isArray(service.gallery)) imgs.push(...service.gallery.filter(Boolean));
+    return [...new Set(imgs)]; // unique
   }, [service]);
 
-  const category = CATEGORIES.find(c => c.id === (service?.categoryId || (service as any).category));
+  const seller = useMemo(() => {
+    if (!service || !service.seller) return null;
+    return service.seller;
+  }, [service]);
 
-  if (!service) return <div className="p-20 text-center font-heading text-2xl">Jasa tidak ditemukan</div>;
+  const reviewCount = service?.reviews?.length ?? 0;
+  const avgRating = service?.average_rating ? Number(service.average_rating) : 0;
+  const completedOrders = service?.completed_orders_count ?? 0;
 
-  const tabs = [
+
+  // Always fetch rating summary to reflect new ratings after buyer submits review
+  const [ratingSummary, setRatingSummary] = useState<{
+    average_rating: number;
+    total_reviews: number;
+  } | null>(null);
+
+
+  const [isRatingLoading, setIsRatingLoading] = useState(false);
+
+
+  useEffect(() => {
+    if (!service?.id) return;
+
+    let cancelled = false;
+    setIsRatingLoading(true);
+
+    reviewSummaryApi
+      .fetchRatingSummary(service.id)
+      .then((res) => {
+        if (cancelled) return;
+        setRatingSummary({
+          average_rating: Number(res.average_rating) || 0,
+          total_reviews: Number(res.total_reviews) || 0,
+        });
+      })
+      .catch(() => {
+        if (cancelled) return;
+        // keep existing embedded rating data (if any)
+        setRatingSummary(null);
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setIsRatingLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [service?.id]);
+
+  const displayedAvgRating = ratingSummary ? ratingSummary.average_rating : avgRating;
+  const displayedReviewCount = ratingSummary ? ratingSummary.total_reviews : reviewCount;
+
+  const tabs = useMemo(() => [
+
+
     { id: 'deskripsi', label: 'Deskripsi' },
-    { id: 'seller', label: 'Tentang Penjual' },
-    { id: 'ulasan', label: 'Ulasan (120)' }
-  ];
+    { id: 'seller', label: 'Tentang Seller' },
+    {
+      id: 'ulasan',
+      label: `Ulasan${displayedReviewCount > 0 ? ` (${displayedReviewCount})` : ''}`,
+    },
+  ], [displayedReviewCount]);
+
+
+
+  const handleWishlist = () => {
+
+    const next = !isLiked;
+    setIsLiked(next);
+    if (next) {
+      toast.success('Ditambahkan ke wishlist kamu!');
+    } else {
+      toast.info('Dihapus dari wishlist.');
+    }
+  };
+
+  const handleShare = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: service?.title, url: window.location.href });
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        toast.success('Link berhasil disalin ke clipboard!');
+      }
+    } catch {
+      toast.error('Gagal menyalin link.');
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="bg-surface min-h-screen">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex flex-col lg:flex-row gap-8">
+            <div className="flex-1 space-y-4">
+              <div className="aspect-video rounded-2xl bg-stone-warm/40 animate-pulse" />
+              <div className="h-48 rounded-2xl bg-stone-warm/40 animate-pulse" />
+            </div>
+            <div className="lg:w-80 h-80 rounded-2xl bg-stone-warm/40 animate-pulse" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!service) {
+    return (
+      <div className="bg-surface min-h-screen flex items-center justify-center">
+        <div className="text-center py-20">
+          <div className="h-16 w-16 bg-surface-2 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <Package className="h-8 w-8 text-ink-4" />
+          </div>
+          <h1 className="text-xl font-heading font-bold text-ink mb-2">Jasa Tidak Ditemukan</h1>
+          <p className="text-sm text-ink-3 mb-6">Jasa yang kamu cari mungkin sudah tidak tersedia.</p>
+          <Link to="/services" className="btn-primary text-sm py-2.5 px-6">
+            Kembali ke Jelajahi
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="bg-slate-50 min-h-screen pb-20">
+    <div className="bg-surface min-h-screen pb-20">
       {/* Breadcrumb */}
-      <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-2 text-xs text-slate-400 font-medium">
-          <Link to="/" className="hover:text-brand">Beranda</Link>
-          <ChevronRight className="h-3 w-3" />
-          <Link to="/services" className="hover:text-brand">Jasa</Link>
-          <ChevronRight className="h-3 w-3" />
-          <span className="text-slate-600 truncate">{service.title}</span>
+      <div className="bg-white border-b border-stone-warm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-2 text-xs text-ink-4">
+          <Link to="/" className="hover:text-brand transition-colors">Beranda</Link>
+          <ChevronRight className="h-3 w-3 shrink-0" />
+          <Link to="/services" className="hover:text-brand transition-colors">Jasa</Link>
+          {service.category?.name && (
+            <>
+              <ChevronRight className="h-3 w-3 shrink-0" />
+              <Link to={`/services?category=${service.category.slug}`} className="hover:text-brand transition-colors">
+                {service.category.name}
+              </Link>
+            </>
+          )}
+          <ChevronRight className="h-3 w-3 shrink-0" />
+          <span className="text-ink-2 truncate">{service.title}</span>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="flex flex-col lg:flex-row gap-10">
-          {/* Left Column: Media & Content */}
-          <div className="flex-1 space-y-8">
-            <div className="bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-100">
-              {/* Gallery Main */}
-              <div className="aspect-[16/9] w-full bg-slate-100 overflow-hidden relative group">
-                <img src={service.thumbnail} alt={service.title} className="w-full h-full object-cover" />
-                <div className="absolute top-4 left-4">
-                   <span className="bg-brand text-white px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest shadow-lg">
-                     Terpopuler
-                   </span>
-                </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex flex-col lg:flex-row gap-8">
+
+          {/* ── Left column: Media + Content ─────────── */}
+          <div className="flex-1 min-w-0 space-y-5">
+
+            {/* Gallery */}
+            <div className="bg-white rounded-2xl overflow-hidden border border-stone-warm">
+              <div className="relative aspect-video overflow-hidden bg-surface-2">
+                {activeImage ? (
+                  <img
+                    src={activeImage}
+                    alt={service.title}
+                    className="w-full h-full object-cover"
+                    key={activeImage}
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <span className="text-5xl text-brand/20">◆</span>
+                  </div>
+                )}
+                {/* Actions */}
                 <div className="absolute top-4 right-4 flex gap-2">
-                  <button className="p-2.5 bg-white/90 backdrop-blur-sm rounded-full shadow-lg text-slate-600 hover:text-red-500 transition-all active:scale-90">
-                    <Heart className="h-5 w-5" />
+                  <button
+                    onClick={handleWishlist}
+                    className={clsx(
+                      'p-2.5 bg-white/90 backdrop-blur-sm rounded-xl shadow-sm border border-stone-warm/50 transition-all active:scale-95',
+                      isLiked ? 'text-red-500 hover:text-red-600' : 'text-ink-3 hover:text-red-500'
+                    )}
+                    aria-label={isLiked ? 'Hapus dari wishlist' : 'Tambah ke wishlist'}
+                  >
+                    <Heart className={clsx('h-4 w-4', isLiked && 'fill-current')} />
                   </button>
-                  <button className="p-2.5 bg-white/90 backdrop-blur-sm rounded-full shadow-lg text-slate-600 hover:text-brand transition-all active:scale-90">
-                    <Share2 className="h-5 w-5" />
+                  <button
+                    onClick={handleShare}
+                    className="p-2.5 bg-white/90 backdrop-blur-sm rounded-xl shadow-sm border border-stone-warm/50 text-ink-3 hover:text-brand transition-all active:scale-95"
+                    aria-label="Bagikan"
+                  >
+                    <Share2 className="h-4 w-4" />
                   </button>
                 </div>
               </div>
-              
-              {/* Thumbnail List */}
-              <div className="p-4 flex gap-4 overflow-x-auto border-t border-slate-50">
-                {[1, 2, 3, 4].map(i => (
-                  <button key={i} className="w-20 aspect-square rounded-xl overflow-hidden border-2 border-transparent hover:border-brand transition-all shrink-0">
-                    <img src={service.thumbnail} alt="thumb" className="w-full h-full object-cover opacity-60 hover:opacity-100" />
-                  </button>
-                ))}
-              </div>
+
+              {/* Thumbnail strip — only if real gallery exists */}
+              {gallery.length > 1 && (
+                <div className="p-4 flex gap-3 overflow-x-auto border-t border-stone-warm/60">
+                  {gallery.map((img, i) => (
+                    <button
+                      key={i}
+                      onClick={() => setActiveImage(img)}
+                      className={clsx(
+                        'w-16 aspect-square rounded-xl overflow-hidden border-2 shrink-0 transition-all',
+                        activeImage === img ? 'border-brand' : 'border-transparent opacity-60 hover:opacity-100'
+                      )}
+                    >
+                      <img src={img} alt={`Gambar ${i + 1}`} loading="lazy" className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Title & Stats */}
-            <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 space-y-6">
-              <div>
-                <Link to={`/services?category=${category?.slug}`} className="text-brand font-bold text-xs uppercase tracking-widest mb-3 block hover:underline">
-                  {category?.name}
+            <div className="bg-white rounded-2xl p-6 border border-stone-warm">
+              {service.category?.name && (
+                <Link
+                  to={`/services?category=${service.category.slug}`}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand mb-3 hover:underline"
+                >
+                  {service.category.name}
                 </Link>
-                <h1 className="text-3xl font-heading font-extrabold text-slate-900 leading-tight">
-                  {service.title}
-                </h1>
-              </div>
+              )}
+              <h1 className="text-2xl font-heading font-extrabold text-ink leading-snug mb-4">
+                {service.title}
+              </h1>
 
-              <div className="flex flex-wrap items-center gap-6 py-4 border-y border-slate-50">
-                <div className="flex items-center gap-2">
-                  <div className="flex text-yellow-400">
+              <div className="flex flex-wrap items-center gap-4 pb-4 border-b border-stone-warm/60 mb-4">
+                <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-0.5">
                     {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className={clsx("h-4 w-4", i < 5 ? "fill-current" : "")} />
+                      <Star
+                        key={i}
+                        className={clsx(
+                          'h-4 w-4',
+i < Math.ceil(displayedAvgRating) ? 'fill-amber-400 text-amber-400' : 'text-stone-warm'
+                        )}
+                      />
                     ))}
                   </div>
-                  <span className="text-sm font-bold text-slate-900">4.9</span>
-                  <span className="text-sm text-slate-400">(120 Ulasan)</span>
+                  <span className="text-sm font-semibold text-ink">
+                    {isRatingLoading ? '...' : displayedAvgRating > 0 ? displayedAvgRating.toFixed(1) : '–'}
+                  </span>
+                  {displayedReviewCount > 0 && (
+                    <span className="text-sm text-ink-4">({displayedReviewCount} ulasan)</span>
+                  )}
                 </div>
-                <div className="h-6 w-px bg-slate-100"></div>
-                <div className="flex items-center gap-2">
-                  <ShoppingBag className="h-4 w-4 text-slate-400" />
-                  <span className="text-sm font-bold text-slate-900">450+ </span>
-                  <span className="text-sm text-slate-400">Terjual</span>
+
+                <div className="flex items-center gap-1.5 text-sm text-ink-3">
+                  <Package className="h-4 w-4" />
+                  <span>{completedOrders} order selesai</span>
                 </div>
               </div>
 
               {/* Tabs */}
-              <div className="border-b border-slate-100">
-                <div className="flex gap-8">
+              <div className="border-b border-stone-warm/60 mb-5">
+                <div className="flex gap-6">
                   {tabs.map(tab => (
                     <button
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
                       className={clsx(
-                        "pb-4 text-sm font-bold transition-all relative",
-                        activeTab === tab.id ? "text-brand" : "text-slate-400 hover:text-slate-600"
+                        'pb-3 text-sm font-semibold transition-all relative',
+                        activeTab === tab.id ? 'text-brand' : 'text-ink-3 hover:text-ink'
                       )}
                     >
                       {tab.label}
                       {activeTab === tab.id && (
-                        <motion.div layoutId="tab-underline" className="absolute bottom-0 left-0 right-0 h-1 bg-brand rounded-full"></motion.div>
+                        <motion.div layoutId="tab-indicator" className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand rounded-full" />
                       )}
                     </button>
                   ))}
                 </div>
               </div>
 
-              <div className="prose prose-slate max-w-none pt-4">
-                <AnimatePresence mode="wait">
-                  {activeTab === 'deskripsi' && (
-                    <motion.div 
-                      key="deskripsi"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      className="space-y-4"
-                    >
-                      <p className="text-slate-600 leading-relaxed">{service.description}</p>
-                      <h4 className="font-bold text-slate-900">Apa yang Anda dapatkan:</h4>
-                      <ul className="grid grid-cols-1 md:grid-cols-2 gap-3 list-none p-0">
-                        {['High Resolution Files', 'Source File (PSD/AI)', 'Commercial Rights', 'Social Media Kit', 'Premium Mockup'].map(item => (
-                          <li key={item} className="flex items-center gap-2 text-sm text-slate-600">
-                            <ShieldCheck className="h-4 w-4 text-brand" /> {item}
-                          </li>
+              {/* Tab content */}
+              <AnimatePresence mode="wait">
+                {activeTab === 'deskripsi' && (
+                  <motion.div
+                    key="deskripsi"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-4"
+                  >
+                    <p className="text-sm text-ink-2 leading-relaxed whitespace-pre-line">
+                      {service.description || 'Tidak ada deskripsi tersedia.'}
+                    </p>
+                    {service.short_description && service.short_description !== service.description && (
+                      <p className="text-sm text-ink-3 italic leading-relaxed">{service.short_description}</p>
+                    )}
+                    {service.tags && service.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-2 pt-2">
+                        {service.tags.map((tag: string) => (
+                          <span key={tag} className="badge-neutral">#{tag}</span>
                         ))}
-                      </ul>
-                      <div className="pt-4 flex flex-wrap gap-2">
-                        {service.tags?.map(tag => (
-                          <span key={tag} className="px-3 py-1 bg-slate-100 text-slate-500 rounded-full text-xs font-semibold">#{tag}</span>
-                        ))}
                       </div>
-                    </motion.div>
-                  )}
-                  
-                  {activeTab === 'seller' && (
-                    <motion.div 
-                      key="seller"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex flex-col md:flex-row gap-8 items-start"
-                    >
-                      <div className="w-24 h-24 rounded-2xl overflow-hidden shrink-0 shadow-lg border-2 border-white">
-                        <img src={seller?.avatar} alt={seller?.name} className="w-full h-full object-cover" />
-                      </div>
-                      <div className="flex-1 space-y-4">
-                        <div>
-                           <h3 className="text-xl font-heading font-black text-slate-900">{seller?.name}</h3>
-                           <p className="text-sm text-slate-500 mb-2">Desainer Grafis & Branding Specialist</p>
-                           <div className="flex flex-wrap gap-4 text-xs font-bold text-slate-400">
-                             <span className="flex items-center gap-1"><MapPin className="h-3 w-3" /> Jakarta, Indonesia</span>
-                             <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> Bergabung 2021</span>
-                           </div>
-                        </div>
-                        <p className="text-sm text-slate-600 leading-relaxed italic">"{seller?.bio}"</p>
-                        <button className="text-brand font-bold text-sm flex items-center gap-2 hover:underline">
-                          Lihat Profil Lengkap <ChevronRight className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </motion.div>
-                  )}
+                    )}
+                  </motion.div>
+                )}
 
-                  {activeTab === 'ulasan' && (
-                    <motion.div 
-                      key="ulasan"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="space-y-6"
-                    >
-                      {[1, 2, 3].map(i => (
-                        <div key={i} className="p-6 rounded-2xl bg-slate-50 space-y-3">
-                          <div className="flex items-center justify-between">
+                {activeTab === 'seller' && (
+                  <motion.div
+                    key="seller"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    {seller ? (
+                      <div className="flex gap-5">
+                        <div className="shrink-0">
+                          {seller.avatar ? (
+                            <img
+                              src={seller.avatar}
+                              alt={seller.name}
+                              loading="lazy"
+                              className="h-16 w-16 rounded-2xl object-cover border border-stone-warm"
+                            />
+                          ) : (
+                            <div className="h-16 w-16 rounded-2xl bg-brand-light flex items-center justify-center text-brand font-bold text-xl border border-brand/20">
+                              {seller.name?.charAt(0)?.toUpperCase() || 'S'}
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex-1 space-y-2">
+                          <div>
+                            <h3 className="font-heading font-bold text-ink">{seller.name}</h3>
+                            {seller.username && (
+                              <p className="text-xs text-ink-3">@{seller.username}</p>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap gap-3 text-xs text-ink-4">
+                            {seller.location && (
+                              <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{seller.location}</span>
+                            )}
+                            {seller.created_at && (
+                              <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />
+                                Bergabung {new Date(seller.created_at).getFullYear()}
+                              </span>
+                            )}
+                          </div>
+                          {seller.bio && (
+                            <p className="text-sm text-ink-2 leading-relaxed">{seller.bio}</p>
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-ink-4 italic">Informasi seller tidak tersedia.</p>
+                    )}
+                  </motion.div>
+                )}
+
+                {activeTab === 'ulasan' && (
+                  <motion.div
+                    key="ulasan"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-4"
+                  >
+                    {service.reviews && service.reviews.length > 0 ? (
+                      service.reviews.map((rev: any) => (
+                        <div key={rev.id} className="p-4 rounded-2xl bg-surface-2 border border-stone-warm/60 space-y-3">
+                          <div className="flex items-start justify-between gap-3">
+
                             <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-full bg-brand-light flex items-center justify-center text-brand font-bold">U{i}</div>
+                              {rev.buyer?.avatar ? (
+                                <img src={rev.buyer.avatar} alt={rev.buyer.name} loading="lazy" className="h-9 w-9 rounded-full object-cover border border-stone-warm" />
+                              ) : (
+                                <div className="h-9 w-9 rounded-full bg-brand-light flex items-center justify-center text-brand text-sm font-bold">
+                                  {rev.buyer?.name?.charAt(0)?.toUpperCase() || 'U'}
+                                </div>
+                              )}
                               <div>
-                                <p className="text-sm font-bold text-slate-900">User Ke-{i}</p>
-                                <div className="flex text-yellow-400 scale-75 -ml-4">
-                                  {Array.from({ length: 5 }).map((_, j) => <Star key={j} className="h-4 w-4 fill-current" />)}
+                                <p className="text-sm font-semibold text-ink">{rev.buyer?.name || 'Pembeli'}</p>
+                                <div className="flex items-center gap-0.5 mt-0.5">
+                                  {Array.from({ length: 5 }).map((_, j) => (
+                                    <Star key={j} className={clsx('h-3 w-3', j < rev.rating ? 'fill-amber-400 text-amber-400' : 'text-stone-warm')} />
+                                  ))}
                                 </div>
                               </div>
                             </div>
-                            <span className="text-xs text-slate-400">2 hari yang lalu</span>
+                            <span className="text-xs text-ink-4 shrink-0">
+                              {new Date(rev.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+                            </span>
                           </div>
-                          <p className="text-sm text-slate-600">Sangat puas dengan hasilnya! Penjual sangat komunikatif dan revisi dikerjakan dengan cepat. Definitif akan pesan lagi nanti.</p>
+                          {rev.comment && (
+                            <p className="text-sm text-ink-2 leading-relaxed">{rev.comment}</p>
+                          )}
                         </div>
-                      ))}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+                      ))
+                    ) : (
+                      <div className="py-12 text-center border border-dashed border-stone-warm rounded-2xl">
+                        <Star className="h-8 w-8 text-ink-4 mx-auto mb-2" />
+                        <p className="text-sm text-ink-4">Belum ada ulasan untuk jasa ini.</p>
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
 
-          {/* Right Column: Checkout Sidebar */}
-          <div className="lg:w-96">
-            <div className="bg-white rounded-3xl p-8 shadow-xl border border-slate-100 sticky top-24 space-y-8">
-              <div className="space-y-2">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Harga Paket</p>
-                <h2 className="text-4xl font-heading font-black text-brand">
-                  Rp {service.price.toLocaleString('id-ID')}
-                </h2>
+          {/* ── Right column: Order sidebar ───────────── */}
+          <div className="lg:w-80 xl:w-96">
+            <div className="bg-white rounded-2xl border border-stone-warm shadow-[var(--shadow-card)] sticky top-20">
+              {/* Price */}
+              <div className="p-6 border-b border-stone-warm/60">
+                <p className="text-xs font-semibold text-ink-4 uppercase tracking-wider mb-1">Harga Paket</p>
+                <p className="text-3xl font-heading font-extrabold text-ink">
+                  Rp {Number(service.price).toLocaleString('id-ID')}
+                </p>
               </div>
 
-              <div className="space-y-4">
-                <div className="flex items-center justify-between text-sm py-3 border-y border-slate-50">
-                   <div className="flex items-center gap-2 text-slate-600">
-                     <Clock className="h-4 w-4 text-brand" /> <span>Estimasi Pengerjaan</span>
-                   </div>
-                   <span className="font-bold text-slate-900">{service.deliveryTime} Hari</span>
+              {/* Package details */}
+              <div className="px-6 py-4 space-y-3 border-b border-stone-warm/60">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="flex items-center gap-2 text-ink-3">
+                    <Clock className="h-4 w-4 text-brand" />
+                    Estimasi Pengerjaan
+                  </span>
+                  <span className="font-semibold text-ink">{service.deliveryTime} Hari</span>
                 </div>
-                <div className="flex items-center justify-between text-sm py-3 border-b border-slate-50">
-                   <div className="flex items-center gap-2 text-slate-600">
-                     <RotateCcw className="h-4 w-4 text-brand" /> <span>Jumlah Revisi</span>
-                   </div>
-                   <span className="font-bold text-slate-900">{service.revision || (service as any).revisions} Kali</span>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <button 
-                  onClick={() => navigate(`/chat/${seller?.id}`)}
-                  className="w-full bg-brand hover:bg-brand-dark text-white py-4 rounded-2xl font-black text-lg shadow-xl shadow-brand/20 transition-all active:scale-95 flex items-center justify-center gap-2 mb-3"
-                >
-                  <MessageCircle className="h-5 w-5" /> Chat untuk Memesan
-                </button>
-                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 mb-6">
-                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest text-center mb-2">Proses Aman JASAQ</p>
-                  <ul className="space-y-2">
-                    <li className="flex items-center gap-2 text-[11px] font-medium text-slate-600">
-                      <div className="w-1.5 h-1.5 bg-brand rounded-full"></div> Chat & Negosiasi dengan Seller
-                    </li>
-                    <li className="flex items-center gap-2 text-[11px] font-medium text-slate-600">
-                      <div className="w-1.5 h-1.5 bg-brand rounded-full"></div> Terima Penawaran & Bayar ke JASAQ
-                    </li>
-                    <li className="flex items-center gap-2 text-[11px] font-medium text-slate-600">
-                      <div className="w-1.5 h-1.5 bg-brand rounded-full"></div> Dana Cair ke Seller Setelah Selesai
-                    </li>
-                  </ul>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="flex items-center gap-2 text-ink-3">
+                    <RotateCcw className="h-4 w-4 text-brand" />
+                    Jumlah Revisi
+                  </span>
+                  <span className="font-semibold text-ink">{service.revision || (service as any).revisions || 'Sesuai paket'} Kali</span>
                 </div>
               </div>
 
-              <div className="bg-brand/5 p-4 rounded-2xl border border-brand/10 flex items-start gap-3">
-                <ShieldCheck className="h-6 w-6 text-brand shrink-0" />
-                <div className="space-y-1">
-                  <p className="text-xs font-bold text-brand uppercase tracking-tighter">Garansi Keamanan JASAQ</p>
-                  <p className="text-[10px] text-brand/70 leading-normal">
-                    Pembayaran Anda disimpan aman oleh sistem dan baru diteruskan ke penjual setelah Anda puas dengan hasilnya. 
+              {/* CTA */}
+              <div className="p-6 space-y-3">
+                {user && String(user.id) === String(seller?.id) ? (
+                  <Link
+                    to="/seller/services"
+                    className="w-full btn-primary py-3.5 text-sm flex items-center justify-center gap-2"
+                  >
+                    Ini Jasa Anda — Kelola di Sini
+                  </Link>
+                ) : (
+                  <button
+                    onClick={() => {
+                      if (!user) {
+                        navigate('/login');
+                        return;
+                      }
+                      navigate(`/chat/${seller?.id}?serviceId=${service.id}`);
+                    }}
+                    className="w-full btn-primary py-3.5 text-sm"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Chat & Pesan Jasa Ini
+                  </button>
+                )}
+
+                {!user && (
+                  <p className="text-center text-xs text-ink-4">
+                    <Link to="/login" className="text-brand font-semibold hover:underline">Masuk</Link>
+                    {' '}terlebih dahulu untuk memesan.
                   </p>
+                )}
+
+                {/* Escrow info */}
+                <div className="mt-4 p-3.5 bg-brand-light rounded-xl border border-brand/15">
+                  <div className="flex items-start gap-2.5">
+                    <ShieldCheck className="h-4 w-4 text-brand shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-xs font-semibold text-brand mb-1">Garansi Escrow JASAQ</p>
+                      <p className="text-xs text-ink-2 leading-relaxed">
+                        Dana kamu tersimpan aman. Diteruskan ke seller hanya setelah kamu konfirmasi hasil pekerjaan.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Flow steps */}
+                <div className="mt-2 space-y-2">
+                  {[
+                    'Chat & kirim spesifikasi ke Seller',
+                    'Bayar — dana masuk ke Escrow JASAQ',
+                    'Seller kerjakan & kirim hasil',
+                    'Konfirmasi → dana cair ke Seller',
+                  ].map((step, i) => (
+                    <div key={i} className="flex items-center gap-2.5 text-xs text-ink-3">
+                      <div className="h-5 w-5 rounded-full bg-surface-2 border border-stone-warm flex items-center justify-center text-[10px] font-bold text-ink-3 shrink-0">
+                        {i + 1}
+                      </div>
+                      {step}
+                    </div>
+                  ))}
                 </div>
               </div>
-
-              <p className="text-[10px] text-center text-slate-400 font-medium">
-                Punya pertanyaan? <Link to="/faq" className="text-brand hover:underline">Baca FAQ kami</Link>
-              </p>
             </div>
           </div>
         </div>
       </div>
     </div>
-  );
-}
-
-// Support components
-function ShoppingBag(props: any) {
-  return (
-    <svg 
-      {...props} 
-      xmlns="http://www.w3.org/2000/svg" 
-      width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" 
-    >
-      <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
-    </svg>
   );
 }

@@ -1,0 +1,234 @@
+<mxfile host="app.diagrams.net" modified="2026-06-14T00:00:00.000Z" agent="BLACKBOXAI" version="22.1.3" type="device">
+  <diagram id="semantic-network-jasaq" name="Jaringan Semantik JASAQ">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Background -->
+        <mxCell id="bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F7FA;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1400" height="900" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== ADMIN SWIMLANE ===================== -->
+        <mxCell id="admin_lane" value="Admin" style="swimlane;rounded=1;whiteSpace=wrap;html=1;fillColor=#B91C1C;strokeColor=#991B1B;strokeWidth=2;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="420" height="780" as="geometry" />
+        </mxCell>
+
+        <mxCell id="admin_login" value="Login Admin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#991B1B;strokeWidth=1;" vertex="1" parent="admin_lane">
+          <mxGeometry x="70" y="90" width="320" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="admin_dashboard" value="Dashboard Admin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#991B1B;strokeWidth=1;" vertex="1" parent="admin_lane">
+          <mxGeometry x="70" y="160" width="320" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="admin_verify_seller" value="Verifikasi Seller" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#991B1B;strokeWidth=1;" vertex="1" parent="admin_lane">
+          <mxGeometry x="70" y="230" width="320" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="admin_approve_reject" value="Approve / Reject" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCA5A5;strokeColor=#991B1B;strokeWidth=1;" vertex="1" parent="admin_lane">
+          <mxGeometry x="70" y="300" width="320" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="admin_manage_services" value="Manajemen Jasa" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#991B1B;strokeWidth=1;" vertex="1" parent="admin_lane">
+          <mxGeometry x="70" y="370" width="320" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="admin_manage_transactions" value="Manajemen Transaksi" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#991B1B;strokeWidth=1;" vertex="1" parent="admin_lane">
+          <mxGeometry x="70" y="440" width="320" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="admin_manage_users" value="Manajemen User" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#991B1B;strokeWidth=1;" vertex="1" parent="admin_lane">
+          <mxGeometry x="70" y="510" width="320" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="admin_withdraw_confirm" value="Konfirmasi Withdrawal" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#991B1B;strokeWidth=1;" vertex="1" parent="admin_lane">
+          <mxGeometry x="70" y="580" width="320" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="admin_withdraw_status" value="Status Berhasil" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DC2626;strokeColor=#991B1B;strokeWidth=1; fontColor=#FFFFFF;" vertex="1" parent="admin_lane">
+          <mxGeometry x="70" y="650" width="320" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== SELLER SWIMLANE ===================== -->
+        <mxCell id="seller_lane" value="Seller" style="swimlane;rounded=1;whiteSpace=wrap;html=1;fillColor=#16A34A;strokeColor=#047857;strokeWidth=2;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="470" y="60" width="420" height="780" as="geometry" />
+        </mxCell>
+
+        <mxCell id="seller_register" value="Register Seller" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#047857;strokeWidth=1;" vertex="1" parent="seller_lane">
+          <mxGeometry x="500" y="90" width="320" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="seller_login" value="Login Seller" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#047857;strokeWidth=1;" vertex="1" parent="seller_lane">
+          <mxGeometry x="500" y="160" width="320" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="seller_dashboard" value="Dashboard Seller" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#047857;strokeWidth=1;" vertex="1" parent="seller_lane">
+          <mxGeometry x="500" y="230" width="320" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="seller_add_service" value="Tambah Jasa" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#047857;strokeWidth=1;" vertex="1" parent="seller_lane">
+          <mxGeometry x="500" y="300" width="320" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="seller_edit_service" value="Edit Jasa" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C7F9D8;strokeColor=#047857;strokeWidth=1;" vertex="1" parent="seller_lane">
+          <mxGeometry x="500" y="370" width="320" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="seller_delete_service" value="Hapus Jasa" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C7F9D8;strokeColor=#047857;strokeWidth=1;" vertex="1" parent="seller_lane">
+          <mxGeometry x="500" y="430" width="320" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="seller_chat_buyer" value="Chat Buyer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#047857;strokeWidth=1;" vertex="1" parent="seller_lane">
+          <mxGeometry x="500" y="510" width="320" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="seller_withdraw" value="Withdrawal (Penarikan Dana)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#047857;strokeWidth=1;" vertex="1" parent="seller_lane">
+          <mxGeometry x="500" y="580" width="320" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="seller_status_pengajuan" value="Status Pengajuan Jasa" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#047857;strokeWidth=1;" vertex="1" parent="seller_lane">
+          <mxGeometry x="500" y="650" width="320" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== BUYER SWIMLANE ===================== -->
+        <mxCell id="buyer_lane" value="Buyer" style="swimlane;rounded=1;whiteSpace=wrap;html=1;fillColor=#1D4ED8;strokeColor=#1E3A8A;strokeWidth=2;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="900" y="60" width="460" height="780" as="geometry" />
+        </mxCell>
+
+        <mxCell id="buyer_landing" value="Landing Page" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1E3A8A;strokeWidth=1;" vertex="1" parent="buyer_lane">
+          <mxGeometry x="930" y="90" width="380" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="buyer_register" value="Register" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1E3A8A;strokeWidth=1;" vertex="1" parent="buyer_lane">
+          <mxGeometry x="930" y="160" width="380" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="buyer_login" value="Login" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1E3A8A;strokeWidth=1;" vertex="1" parent="buyer_lane">
+          <mxGeometry x="930" y="230" width="380" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="buyer_dashboard" value="Dashboard Buyer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1E3A8A;strokeWidth=1;" vertex="1" parent="buyer_lane">
+          <mxGeometry x="930" y="300" width="380" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="buyer_list_jasa" value="List Jasa" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BFDBFE;strokeColor=#1E3A8A;strokeWidth=1;" vertex="1" parent="buyer_lane">
+          <mxGeometry x="930" y="370" width="380" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="buyer_detail_jasa" value="Detail Jasa" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BFDBFE;strokeColor=#1E3A8A;strokeWidth=1;" vertex="1" parent="buyer_lane">
+          <mxGeometry x="930" y="440" width="380" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="buyer_order" value="Order Jasa" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1E3A8A;strokeWidth=1;" vertex="1" parent="buyer_lane">
+          <mxGeometry x="930" y="510" width="380" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="buyer_chat" value="Chat" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1E3A8A;strokeWidth=1;" vertex="1" parent="buyer_lane">
+          <mxGeometry x="930" y="580" width="380" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="buyer_payment" value="Pembayaran" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#60A5FA;strokeColor=#1E3A8A;strokeWidth=1; fontColor=#FFFFFF;" vertex="1" parent="buyer_lane">
+          <mxGeometry x="930" y="650" width="380" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="buyer_history" value="Riwayat Transaksi" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1E3A8A;strokeWidth=1;" vertex="1" parent="buyer_lane">
+          <mxGeometry x="930" y="720" width="380" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="buyer_review" value="Ulasan" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#93C5FD;strokeColor=#1E3A8A;strokeWidth=1;" vertex="1" parent="buyer_lane">
+          <mxGeometry x="930" y="780" width="380" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== ADMIN/Seller/Buyer CONNECTORS ===================== -->
+        <!-- Login -> Dashboard -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="buyer_login" target="buyer_dashboard">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="seller_login" target="seller_dashboard">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="admin_login" target="admin_dashboard">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Buyer public browsing -> order -> payment -> history -->
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="buyer_landing" target="buyer_list_jasa">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="buyer_list_jasa" target="buyer_detail_jasa">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="buyer_detail_jasa" target="buyer_order">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="buyer_order" target="buyer_payment">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="buyer_payment" target="buyer_history">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="buyer_history" target="buyer_review">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Buyer -> Chat -->
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="buyer_detail_jasa" target="buyer_chat">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Chat available between Buyer <-> Seller -->
+        <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="buyer_chat" target="seller_chat_buyer">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="seller_chat_buyer" target="buyer_chat">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Seller: add service -> status pengajuan -> admin approve/reject -->
+        <mxCell id="e13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="seller_dashboard" target="seller_add_service">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e14" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="seller_add_service" target="seller_status_pengajuan">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="seller_status_pengajuan" target="admin_manage_services">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e16" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="admin_manage_services" target="admin_approve_reject">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e17" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="admin_approve_reject" target="seller_status_pengajuan">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Seller withdrawal -> admin confirmation -> success -->
+        <mxCell id="e18" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="seller_withdraw" target="admin_withdraw_confirm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e19" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="admin_withdraw_confirm" target="admin_withdraw_status">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Admin verification seller -->
+        <mxCell id="e20" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="seller_register" target="admin_verify_seller">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="admin_verify_seller" target="admin_approve_reject">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e22" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="admin_approve_reject" target="seller_login">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Transactions history -->
+        <mxCell id="e23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="buyer_history" target="admin_manage_transactions">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
+

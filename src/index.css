@@ -1,57 +1,200 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800;900&display=swap');
+/* ============================================================
+   JASAQ – Design System
+   Palet: Deep Indigo (kepercayaan) + Amber (energi/aksi)
+   + Warm Stone (neutral hangat, bukan abu-abu dingin)
+   ============================================================
+   
+   ALASAN PILIHAN WARNA:
+   - Indigo #4F46E5: Proyeksi kepercayaan + inovasi teknologi.
+     Digunakan Notion, Linear, PayPal Modern. Lebih dewasa dari
+     ungu AI-template biasa (#7C3AED).
+   - Amber #F59E0B: Energi, kehangatan, mendorong aksi (CTA).
+     Mirip pendekatan Tokopedia — warna hangat untuk engagement.
+   - Warm Stone (neutral): Memberikan nuansa "buatan manusia",
+     bukan slate dingin yang terasa seperti output template AI.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Sora:wght@700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Outfit", sans-serif;
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Sora", sans-serif;
   
-  --color-brand: #7C3AED;
-  --color-brand-dark: #6D28D9;
-  --color-brand-light: #F5F3FF;
-  --color-heading: #0F172A;
-  --color-accent: #EC4899;
-  --color-bg-light: #FAFAFA;
+  /* === Brand: Deep Indigo === */
+  --color-brand: #4F46E5;
+  --color-brand-dark: #4338CA;
+  --color-brand-light: #EEF2FF;
+  --color-brand-mid: #6366F1;
   
-  --shadow-card: 0 4px 20px rgba(0,0,0,0.05);
-  --shadow-premium: 0 20px 40px rgba(124, 58, 237, 0.1);
-  --radius-card: 20px;
+  /* === Accent: Warm Amber === */
+  --color-accent: #F59E0B;
+  --color-accent-dark: #D97706;
+  --color-accent-light: #FEF3C7;
+
+  /* === Warm Neutrals (bukan slate dingin) === */
+  --color-surface: #FAFAF8;       /* Warm white background */
+  --color-surface-2: #F5F4F0;     /* Slightly warmer */
+  --color-stone-warm: #E8E5DF;    /* Warm border/divider */
+  --color-ink: #1C1917;           /* Near-black, warm */
+  --color-ink-2: #44403C;         /* Secondary text */
+  --color-ink-3: #78716C;         /* Muted text */
+  --color-ink-4: #A8A29E;         /* Placeholder */
+
+  /* === Semantic === */
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-danger: #EF4444;
+
+  /* === Shadows === */
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  --shadow-hover: 0 4px 24px rgba(79,70,229,0.12), 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-strong: 0 12px 40px rgba(0,0,0,0.12);
+
+  --radius-card: 16px;
+  --radius-lg: 24px;
 }
 
 @layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    @apply bg-bg-light text-slate-700 font-sans antialiased;
+    @apply bg-surface text-ink font-sans antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   
   h1, h2, h3, h4, h5, h6 {
-    @apply font-heading text-heading tracking-tight;
+    @apply font-heading text-ink leading-tight tracking-tight;
   }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { @apply bg-stone-warm rounded-full; }
+}
+
+@keyframes shrink {
+  from { width: 100%; }
+  to { width: 0%; }
 }
 
 @layer utilities {
+  /* Warm texture — subtle dot pattern, tidak dominan */
+  .bg-dots {
+    background-image: radial-gradient(circle, rgba(79,70,229,0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  /* Diagonal lines — lebih editorial dari dot grid */
+  .bg-lines {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 8px,
+      rgba(79,70,229,0.04) 8px,
+      rgba(79,70,229,0.04) 9px
+    );
+  }
+
+  /* Glass surface — subtle, tidak berlebihan */
   .glass {
-    @apply bg-white/70 backdrop-blur-md border border-white/20;
+    background: rgba(250, 250, 248, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(232,229,223,0.8);
+  }
+
+  /* Editorial text size */
+  .text-display {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .text-headline {
+    font-size: clamp(1.75rem, 3.5vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
   }
   
-  .glass-dark {
-    @apply bg-slate-900/40 backdrop-blur-md border border-white/10;
+  /* Tag/chip style */
+  .tag {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide;
   }
 
-  .text-glow {
-    text-shadow: 0 0 20px rgba(124, 58, 237, 0.3);
+  /* Section label */
+  .eyebrow {
+    @apply text-xs font-bold uppercase tracking-[0.15em] text-ink-3;
   }
 
-  .bg-grid {
-    background-image: radial-gradient(circle at 2px 2px, rgba(124, 58, 237, 0.05) 1px, transparent 0);
-    background-size: 24px 24px;
+  /* Underline link */
+  .link-underline {
+    @apply relative inline-block;
+  }
+  .link-underline::after {
+    content: '';
+    @apply absolute left-0 bottom-0 w-full h-px bg-current opacity-0 transition-opacity duration-200;
+  }
+  .link-underline:hover::after {
+    @apply opacity-100;
   }
 }
 
 @layer components {
+  /* Primary CTA button */
   .btn-primary {
-    @apply bg-brand hover:bg-brand-dark text-white px-6 py-2.5 rounded-lg transition-all duration-200 font-medium active:scale-95;
+    @apply inline-flex items-center justify-center gap-2 bg-brand text-white font-semibold px-6 py-3 rounded-xl 
+           transition-all duration-200 hover:bg-brand-dark active:scale-[0.97] 
+           shadow-[0_2px_8px_rgba(79,70,229,0.35)] hover:shadow-[0_4px_16px_rgba(79,70,229,0.45)];
   }
   
-  .card-premium {
-    @apply bg-white rounded-[var(--radius-card)] shadow-[var(--shadow-card)] transition-all duration-300 hover:shadow-xl hover:-translate-y-2;
+  /* Secondary outline button */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 bg-transparent text-ink font-semibold px-6 py-3 rounded-xl 
+           border border-stone-warm transition-all duration-200 hover:bg-surface-2 hover:border-brand/30 active:scale-[0.97];
   }
+
+  /* Ghost button — text only */
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 text-ink-2 font-medium px-4 py-2.5 rounded-xl 
+           transition-all duration-200 hover:bg-surface-2 hover:text-ink active:scale-[0.97];
+  }
+
+
+
+  .card-hover {
+    @apply bg-white rounded-[var(--radius-card)] border border-stone-warm/60
+           shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-hover)] hover:-translate-y-1;
+  }
+
+
+  /* Form input */
+  .input-field {
+    @apply w-full bg-surface-2 border border-stone-warm rounded-xl px-4 py-3 text-sm font-medium text-ink
+           placeholder:text-ink-4 transition-all duration-200 outline-none
+           focus:bg-white focus:border-brand/50 focus:ring-2 focus:ring-brand/15;
+  }
+
+  /* Badge */
+  .badge-brand {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide
+           bg-brand-light text-brand;
+  }
+  .badge-amber {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide
+           bg-accent-light text-accent-dark;
+  }
+  .badge-neutral {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide
+           bg-surface-2 text-ink-2 border border-stone-warm;
+  }
+
 }

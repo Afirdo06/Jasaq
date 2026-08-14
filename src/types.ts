@@ -3,6 +3,7 @@ export type UserRole = 'admin' | 'seller' | 'buyer';
 export interface User {
   id: string;
   name: string;
+  username: string;
   email: string;
   role: UserRole;
   phone?: string;
@@ -42,7 +43,7 @@ export interface Service {
   seller?: Partial<User>;
 }
 
-export type OrderStatus = 'pending' | 'paid' | 'process' | 'revision' | 'done' | 'cancelled';
+export type OrderStatus = 'pending' | 'paid' | 'completed' | 'cancelled';
 
 export interface Order {
   id: string;
@@ -92,7 +93,7 @@ export interface Message {
   message: string;
   isRead: boolean;
   createdAt: string;
-  type?: 'text' | 'offer' | 'payment_confirmation' | 'file';
+  type?: 'text' | 'offer' | 'payment_confirmation' | 'file' | 'payment';
   offer?: ChatOffer;
   fileUrl?: string;
 }
@@ -102,6 +103,7 @@ export interface ChatOffer {
   price: number;
   description: string;
   deliveryTime: number;
+  revisions?: number;
   status: 'pending' | 'accepted' | 'rejected' | 'paid';
 }
 
