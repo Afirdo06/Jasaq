@@ -6,7 +6,7 @@ function getCookie(name: string): string | null {
 }
 
 export const client: AxiosInstance = axios.create({
-  baseURL: 'http://localhost:8000',
+  baseURL: 'https://api.jasaq.my.id',
   headers: {
     Accept: 'application/json',
   },
