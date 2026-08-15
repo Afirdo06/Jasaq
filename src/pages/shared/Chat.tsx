@@ -438,7 +438,10 @@ export default function Chat() {
     return {
       id: String(room.id),
       name: peer?.name || 'User Jasaq',
-      avatar: peer?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+      // Dibiarkan kosong bila pengguna belum punya foto. Sebelumnya diisi foto
+      // stok Unsplash, sehingga semua lawan bicara tampak berwajah sama.
+      // Komponen Avatar yang menggantinya dengan huruf awal nama.
+      avatar: peer?.avatar || null,
       recipientId: String(peer?.id),
       peer,
       lastMsg
