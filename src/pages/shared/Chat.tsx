@@ -54,6 +54,20 @@ function ringkasPesan(teks: string): string {
   return `📎 ${nama || 'Berkas'}`;
 }
 
+// Banyak pengguna belum mengunggah foto profil. Tanpa cadangan, <img src={undefined}>
+// menyisakan kotak putih kosong, sehingga percakapan sulit dibaca.
+function Avatar({ src, nama, className }: { src?: string | null; nama?: string | null; className: string }) {
+  if (src) {
+    return <img src={src} alt={nama ?? ''} loading="lazy" className={`${className} object-cover`} />;
+  }
+  const inisial = (nama?.trim()?.[0] ?? '?').toUpperCase();
+  return (
+    <div className={`${className} bg-brand/10 text-brand grid place-items-center font-black select-none`} aria-hidden="true">
+      {inisial}
+    </div>
+  );
+}
+
 
 export default function Chat() {
   const { userId: urlUserId } = useParams();
@@ -852,7 +866,7 @@ export default function Chat() {
                 )}
               >
                 <div className="relative">
-                  <img src={u.avatar} loading="lazy" className="w-14 h-14 rounded-2xl shadow-sm object-cover" />
+                  <Avatar src={u.avatar} nama={u.name} className="w-14 h-14 rounded-2xl shadow-sm" />
                   <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-success rounded-full border-4 border-white"></div>
                 </div>
                 <div className="flex-1 min-w-0">
@@ -898,7 +912,7 @@ export default function Chat() {
                   <ChevronLeft className="h-5 w-5 text-ink-2" />
                 </button>
                 <div className="relative">
-                  <img src={recipient?.avatar} alt="" className="w-12 h-12 rounded-xl border border-stone-warm shadow-sm" />
+                  <Avatar src={recipient?.avatar} nama={recipient?.name} className="w-12 h-12 rounded-xl border border-stone-warm shadow-sm" />
                   <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-success rounded-full border-2 border-white"></div>
                 </div>
                 <div>
@@ -991,11 +1005,16 @@ export default function Chat() {
 
             <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-8 bg-surface/20 custom-scrollbar">
               {(messages[activeChatId] || []).map((msg, idx) => {
-                const isMe = msg.senderId === user?.id;
-                const isSellerMsg = String(msg.senderId) === String(activeRoom?.seller_id);
-                const alignRight = isSellerMsg;
-                const sellerAvatar = activeRoom?.seller?.avatar || (user?.role === 'seller' ? user?.avatar : recipient?.avatar);
-                const buyerAvatar = activeRoom?.buyer?.avatar || (user?.role === 'buyer' ? user?.avatar : recipient?.avatar);
+                // Perataan mengikuti "siapa saya", bukan peran penjual/pembeli.
+                // Sebelumnya memakai isSellerMsg sehingga pembeli melihat pesannya
+                // sendiri di sisi lawan bicara. senderId selalu string hasil
+                // normalisasi, jadi perbandingannya wajib lewat String().
+                const isMe = String(msg.senderId) === String(user?.id);
+                const alignRight = isMe;
+                const avatarSaya = user?.avatar;
+                const avatarLawan = recipient?.avatar;
+                const namaSaya = user?.name;
+                const namaLawan = recipient?.name;
 
                 return (
                   <motion.div
@@ -1125,7 +1144,7 @@ export default function Chat() {
                       </div>
                     ) : (
                       <div className="flex gap-3.5 max-w-[85%] items-start">
-                        {!alignRight && <img src={buyerAvatar} loading="lazy" className="w-9 h-9 rounded-xl border border-stone-warm shadow-sm object-cover shrink-0" />}
+                        {!alignRight && <Avatar src={avatarLawan} nama={namaLawan} className="w-9 h-9 rounded-xl border border-stone-warm shadow-sm shrink-0" />}
 
                         {msg.message.startsWith('[FILE]') ? (() => {
                           const parts = msg.message.replace('[FILE]', '').split('|');
@@ -1181,7 +1200,7 @@ export default function Chat() {
                           </div>
                         )}
 
-                        {alignRight && <img src={sellerAvatar} loading="lazy" className="w-9 h-9 rounded-xl border border-stone-warm shadow-sm object-cover shrink-0" />}
+                        {alignRight && <Avatar src={avatarSaya} nama={namaSaya} className="w-9 h-9 rounded-xl border border-stone-warm shadow-sm shrink-0" />}
                       </div>
                     )}
                     <span className="text-[10px] font-bold text-ink-4 mt-1.5 uppercase tracking-widest px-4">
