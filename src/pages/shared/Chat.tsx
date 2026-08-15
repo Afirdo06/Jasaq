@@ -282,6 +282,14 @@ export default function Chat() {
 
   useEffect(() => {
     fetchActiveOrder();
+
+    // Status pesanan ikut di-polling dengan irama yang sama seperti pesan.
+    // Sebelumnya hanya pesan yang diperbarui berkala, sedangkan status pesanan
+    // hanya diambil ulang ketika pengguna itu sendiri melakukan sesuatu —
+    // akibatnya perubahan dari lawan bicara (misalnya seller mengirim hasil)
+    // baru terlihat setelah halaman dimuat ulang secara manual.
+    const interval = setInterval(fetchActiveOrder, 3000);
+    return () => clearInterval(interval);
   }, [activeChatId, rooms, user, recipient]);
 
   // Manually re-check payment status with Midtrans for an order stuck at status='paid'
