@@ -54,6 +54,20 @@ function ringkasPesan(teks: string): string {
   return `📎 ${nama || 'Berkas'}`;
 }
 
+// Judul kartu status harus mengikuti tahapan pesanan yang sebenarnya.
+// Sebelumnya tertulis mati "Pekerjaan Selesai", sehingga pesanan yang baru
+// dibayar pun diumumkan sudah selesai dan menunggu persetujuan pembeli.
+function labelTahap(order: any): { judul: string; ket: string } {
+  const status = order?.status;
+  const tahap = order?.workStage ?? order?.work_stage;
+
+  if (status === 'completed') return { judul: 'Pesanan Selesai', ket: 'Pembayaran telah diteruskan ke penjual' };
+  if (tahap === 'delivered') return { judul: 'Hasil Pekerjaan Dikirim', ket: 'Menunggu persetujuan pembeli' };
+  if (tahap === 'revision_requested') return { judul: 'Revisi Diminta', ket: 'Menunggu penjual mengirim perbaikan' };
+  if (tahap === 'in_progress') return { judul: 'Sedang Dikerjakan', ket: 'Penjual sedang mengerjakan pesanan' };
+  return { judul: 'Pembayaran Diterima', ket: 'Dana diamankan di escrow JASAQ' };
+}
+
 // Banyak pengguna belum mengunggah foto profil. Tanpa cadangan, <img src={undefined}>
 // menyisakan kotak putih kosong, sehingga percakapan sulit dibaca.
 function Avatar({ src, nama, className }: { src?: string | null; nama?: string | null; className: string }) {
@@ -1019,6 +1033,10 @@ export default function Chat() {
                 const namaSaya = user?.name;
                 const namaLawan = recipient?.name;
 
+                // Pemberitahuan sistem bukan ucapan seseorang, jadi ditaruh di
+                // tengah alih-alih dirata kanan/kiri seperti gelembung chat.
+                const isSistem = msg.type === 'payment_confirmation' || msg.type === 'payment';
+
                 return (
                   <motion.div
                     key={msg.id}
@@ -1026,7 +1044,7 @@ export default function Chat() {
                     animate={{ opacity: 1, y: 0 }}
                     className={clsx(
                       "flex flex-col",
-                      alignRight ? "items-end" : "items-start"
+                      isSistem ? "items-center" : alignRight ? "items-end" : "items-start"
                     )}
                   >
                     {msg.type === 'offer' ? (
@@ -1091,14 +1109,16 @@ export default function Chat() {
                       <div className="w-full max-w-sm bg-white rounded-3xl shadow-sm border border-stone-warm overflow-hidden mb-4">
                         <div className="p-6 bg-success/10 border-b border-success/15">
                           <div className="flex items-center justify-between mb-3">
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-success/15 text-success">
-                              Konfirmasi Pekerjaan
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-success/15 text-success">
+                              Status Pesanan
                             </span>
                             <ShieldCheck className="h-4 w-4 text-success" />
                           </div>
-                          <h4 className="text-lg font-heading font-black mb-1 tracking-tight leading-snug text-ink">Pekerjaan Selesai</h4>
-                          <p className="text-[10px] text-success font-extrabold uppercase tracking-wider">
-                            Menunggu Persetujuan Anda
+                          <h4 className="text-lg font-heading font-black mb-1 tracking-tight leading-snug text-ink">
+                            {labelTahap(activeOrder).judul}
+                          </h4>
+                          <p className="text-xs text-ink-3 font-medium">
+                            {labelTahap(activeOrder).ket}
                           </p>
                         </div>
                         <div className="p-6 space-y-5">
@@ -1124,18 +1144,19 @@ export default function Chat() {
                                   </button>
                                 </div>
                               ) : (
-                                <button
-                                  disabled
-                                  className="w-full py-4 bg-stone-warm text-ink-4 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2"
-                                >
-                                  <Clock className="h-4 w-4 animate-spin text-ink-4" />
-                                  Menunggu Konfirmasi Pembeli
-                                </button>
+                                // Keterangan pasif, bukan tombol. Ikon jam juga tidak
+                                // lagi berputar karena tidak ada proses berjalan.
+                                <p className="flex items-center justify-center gap-2 text-xs font-semibold text-ink-3">
+                                  <Clock className="h-4 w-4 text-ink-4 shrink-0" />
+                                  Menunggu konfirmasi pembeli
+                                </p>
                               )
                             ) : activeOrder && activeOrder.status === 'paid' ? (
-                              <div className="w-full py-4 bg-surface text-ink-3 rounded-2xl font-black text-xs flex items-center justify-center gap-2.5 uppercase tracking-widest border border-stone-warm">
-                                {user?.role === 'seller' ? 'Kirim Hasil Pekerjaan di Atas' : 'Menunggu Seller Mengirim Hasil'}
-                              </div>
+                              <p className="text-center text-xs font-semibold text-ink-3">
+                                {user?.role === 'seller'
+                                  ? 'Kirim hasil pekerjaan lewat panel pesanan di atas.'
+                                  : 'Menunggu penjual mengirim hasil pekerjaan.'}
+                              </p>
                             ) : (
                               <div className="w-full py-4 bg-success/10 text-success rounded-2xl font-black text-xs flex items-center justify-center gap-2.5 uppercase tracking-widest border border-success/15">
                                 <CheckCircle2 className="h-5 w-5 text-success shrink-0" />
