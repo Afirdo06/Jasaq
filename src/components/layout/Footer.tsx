@@ -46,7 +46,7 @@ export default function Footer() {
 
             {/* Newsletter */}
             <div className="space-y-2.5">
-              <p className="text-xs font-semibold text-white/70 uppercase tracking-widest">Newsletter</p>
+              <p className="text-xs font-semibold text-white/70 uppercase tracking-wide">Newsletter</p>
               {subscribed ? (
                 <p className="text-sm text-success font-semibold flex items-center gap-1.5">
                   <CheckCircle className="h-4 w-4" /> Kamu sudah terdaftar!
@@ -119,7 +119,7 @@ export default function Footer() {
             }
           ].map(col => (
             <div key={col.title}>
-              <h4 className="text-xs font-bold uppercase tracking-widest text-white/40 mb-5">{col.title}</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wide text-white/40 mb-5">{col.title}</h4>
               <ul className="space-y-3">
                 {col.links.map(link => (
                   <li key={link.label}>
@@ -138,7 +138,7 @@ export default function Footer() {
                       >
                         {link.label}
                         {link.soon && (
-                          <span className="ml-2 text-[10px] font-semibold bg-white/10 text-white/50 px-1.5 py-0.5 rounded-full">Segera</span>
+                          <span className="ml-2 text-[11px] font-semibold bg-white/10 text-white/50 px-1.5 py-0.5 rounded-full">Segera</span>
                         )}
                       </a>
                     )}

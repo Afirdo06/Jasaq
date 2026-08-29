@@ -12,7 +12,7 @@ function StatusBadge({ status }: { status: string }) {
     cancelled: 'bg-red-50 text-red-600',
   };
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide ${styles[s] || 'bg-surface-2 text-ink-3'}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold uppercase tracking-wide ${styles[s] || 'bg-surface-2 text-ink-3'}`}>
       {status}
     </span>
   );
@@ -22,12 +22,12 @@ function WorkStageBadge({ order }: { order: LegacyOrder }) {
   if (order.status !== 'paid') return null;
   const stage = order.workStage;
   if (stage === 'delivered') {
-    return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide bg-success/10 text-success">Menunggu Tinjauan Buyer</span>;
+    return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold uppercase tracking-wide bg-success/10 text-success">Menunggu Tinjauan Buyer</span>;
   }
   if (stage === 'revision_requested') {
-    return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide bg-amber-50 text-amber-700">Perlu Revisi</span>;
+    return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold uppercase tracking-wide bg-amber-50 text-amber-700">Perlu Revisi</span>;
   }
-  return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide bg-surface-2 text-ink-3">Perlu Dikerjakan</span>;
+  return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold uppercase tracking-wide bg-surface-2 text-ink-3">Perlu Dikerjakan</span>;
 }
 
 export default function SellerOrders() {
@@ -84,7 +84,7 @@ export default function SellerOrders() {
               <div className="flex items-center gap-3 shrink-0">
                 <div className="text-right">
                   <p className="text-sm font-extrabold text-ink">Rp {Number(o.price ?? 0).toLocaleString('id-ID')}</p>
-                  <p className="text-[10px] text-ink-3 mt-1">{o.createdAt ? new Date(o.createdAt).toLocaleDateString('id-ID') : ''}</p>
+                  <p className="text-[11px] text-ink-3 mt-1">{o.createdAt ? new Date(o.createdAt).toLocaleDateString('id-ID') : ''}</p>
                 </div>
                 <ChevronRight className="h-4 w-4 text-ink-4" />
               </div>

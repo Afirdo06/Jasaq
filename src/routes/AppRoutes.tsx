@@ -10,9 +10,11 @@ const Login = lazy(() => import('../pages/public/Login'));
 const Register = lazy(() => import('../pages/public/Register'));
 const ForgotPassword = lazy(() => import('../pages/public/ForgotPassword'));
 const ResetPassword = lazy(() => import('../pages/public/ResetPassword'));
+const VerifyOtp = lazy(() => import('../pages/public/VerifyOtp'));
 
 const BuyerDashboard = lazy(() => import('../pages/buyer/BuyerDashboard'));
 const BecomeSeller = lazy(() => import('../pages/buyer/BecomeSeller'));
+const VerifyIdentity = lazy(() => import('../pages/buyer/VerifyIdentity'));
 const OrderDetail = lazy(() => import('../pages/buyer/OrderDetail'));
 
 const Profile = lazy(() => import('../pages/Profile'));
@@ -56,6 +58,8 @@ export default function AppRoutes({ user }: { user: User | null }) {
       <Route path="/login" element={user ? <Navigate to={loggedInHome} replace /> : <Login />} />
       <Route path="/forgot-password" element={user ? <Navigate to={loggedInHome} replace /> : <ForgotPassword />} />
       <Route path="/reset-password" element={user ? <Navigate to={loggedInHome} replace /> : <ResetPassword />} />
+      {/* No login-redirect gate: a logged-in user can still land here to finish verifying. */}
+      <Route path="/verify-otp" element={<VerifyOtp />} />
 
       <Route path="/register" element={user ? <Navigate to={loggedInHome} replace /> : <Register />} />
 
@@ -97,6 +101,15 @@ export default function AppRoutes({ user }: { user: User | null }) {
         element={
           <BuyerRoute>
             <BecomeSeller />
+          </BuyerRoute>
+        }
+      />
+
+      <Route
+        path="/buyer/verify-identity"
+        element={
+          <BuyerRoute>
+            <VerifyIdentity />
           </BuyerRoute>
         }
       />

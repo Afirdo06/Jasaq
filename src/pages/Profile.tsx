@@ -24,7 +24,7 @@ function StatusPill({ status }: { status: string }) {
   };
 
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide ${styles[s] || 'bg-surface-2 text-ink-3'}`}>
+    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide ${styles[s] || 'bg-surface-2 text-ink-3'}`}>
       {status}
     </span>
   );

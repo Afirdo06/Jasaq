@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { ShoppingBag, CreditCard, Clock, ChevronRight } from 'lucide-react';
+import { ShoppingBag, CreditCard, Clock, ChevronRight, BadgeCheck } from 'lucide-react';
 import { useApp } from '../../App';
 import { orderService } from '../../services/order.service';
 
@@ -17,7 +17,7 @@ function StatusBadge({ status }: { status: string }) {
     cancelled:  'bg-red-50 text-red-600',
   };
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide ${styles[s] || 'bg-surface-2 text-ink-3'}`}>
+    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide ${styles[s] || 'bg-surface-2 text-ink-3'}`}>
       {status}
     </span>
   );
@@ -59,7 +59,21 @@ export default function BuyerDashboard() {
         {/* Header */}
         <header className="mb-10">
           <p className="eyebrow mb-1">Panel Pembeli</p>
-          <h1 className="text-headline text-ink">Halo, {user?.name}!</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-headline text-ink">Halo, {user?.name}!</h1>
+            {user?.buyer_verified_at ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-success/10 text-success rounded-full text-xs font-bold">
+                <BadgeCheck className="h-3.5 w-3.5" /> Buyer Terverifikasi
+              </span>
+            ) : (
+              <Link
+                to="/buyer/verify-identity"
+                className="inline-flex items-center gap-1.5 px-3 py-1 bg-brand-light text-brand rounded-full text-xs font-bold hover:underline"
+              >
+                <BadgeCheck className="h-3.5 w-3.5" /> Verifikasi identitas untuk lencana kepercayaan
+              </Link>
+            )}
+          </div>
           <p className="text-sm text-ink-3 mt-1.5">Ringkasan pesanan aktif dan terakhir kamu.</p>
         </header>
 
@@ -178,7 +192,7 @@ export default function BuyerDashboard() {
                       <p className="font-semibold text-ink text-sm">
                         Rp {Number(order.price).toLocaleString('id-ID')}
                       </p>
-                      <p className="text-[10px] uppercase tracking-wider text-ink-4">{order.status}</p>
+                      <p className="text-[11px] uppercase tracking-wider text-ink-4">{order.status}</p>
                     </div>
                   </div>
                 )) : (

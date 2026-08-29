@@ -1,6 +1,6 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useState, useEffect, useMemo } from 'react';
-import { Star, Clock, RotateCcw, ShieldCheck, Heart, Share2, ChevronRight, MessageCircle, MapPin, Calendar, Package } from 'lucide-react';
+import { Star, Clock, RotateCcw, ShieldCheck, Heart, Share2, ChevronRight, MessageCircle, MapPin, Calendar, Package, ImageOff } from 'lucide-react';
 import { useApp } from '../../App';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'motion/react';
@@ -200,8 +200,8 @@ export default function ServiceDetail() {
                     key={activeImage}
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <span className="text-5xl text-brand/20">◆</span>
+                  <div className="w-full h-full flex items-center justify-center bg-brand-light">
+                    <ImageOff className="h-12 w-12 text-brand/30" strokeWidth={1.25} />
                   </div>
                 )}
                 {/* Actions */}
@@ -456,14 +456,14 @@ i < Math.ceil(displayedAvgRating) ? 'fill-amber-400 text-amber-400' : 'text-ston
                     <Clock className="h-4 w-4 text-brand" />
                     Estimasi Pengerjaan
                   </span>
-                  <span className="font-semibold text-ink">{service.deliveryTime} Hari</span>
+                  <span className="font-semibold text-ink">{Number(service.deliveryTime ?? service.delivery_days ?? 0)} Hari</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="flex items-center gap-2 text-ink-3">
                     <RotateCcw className="h-4 w-4 text-brand" />
                     Jumlah Revisi
                   </span>
-                  <span className="font-semibold text-ink">{service.revision || (service as any).revisions || 'Sesuai paket'} Kali</span>
+                  <span className="font-semibold text-ink">{Number(service.revision ?? service.revision_limit ?? 0)} Kali</span>
                 </div>
               </div>
 
@@ -477,19 +477,36 @@ i < Math.ceil(displayedAvgRating) ? 'fill-amber-400 text-amber-400' : 'text-ston
                     Ini Jasa Anda — Kelola di Sini
                   </Link>
                 ) : (
-                  <button
-                    onClick={() => {
-                      if (!user) {
-                        navigate('/login');
-                        return;
-                      }
-                      navigate(`/chat/${seller?.id}?serviceId=${service.id}`);
-                    }}
-                    className="w-full btn-primary py-3.5 text-sm"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                    Chat & Pesan Jasa Ini
-                  </button>
+                  /* Dua tombol terpisah sesuai komponen no. 8 (Chat Seller) dan
+                     no. 9 (Pesan Jasa) pada Perancangan Antarmuka 3.2.4.4. */
+                  <div className="space-y-2.5">
+                    <button
+                      onClick={() => {
+                        if (!user) {
+                          navigate('/login');
+                          return;
+                        }
+                        navigate(`/checkout/${service.id}`);
+                      }}
+                      className="w-full btn-primary py-3.5 text-sm"
+                    >
+                      <Package className="h-4 w-4" />
+                      Pesan Jasa
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (!user) {
+                          navigate('/login');
+                          return;
+                        }
+                        navigate(`/chat/${seller?.id}?serviceId=${service.id}`);
+                      }}
+                      className="w-full btn-secondary py-3.5 text-sm"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      Chat Seller
+                    </button>
+                  </div>
                 )}
 
                 {!user && (
@@ -521,7 +538,7 @@ i < Math.ceil(displayedAvgRating) ? 'fill-amber-400 text-amber-400' : 'text-ston
                     'Konfirmasi → dana cair ke Seller',
                   ].map((step, i) => (
                     <div key={i} className="flex items-center gap-2.5 text-xs text-ink-3">
-                      <div className="h-5 w-5 rounded-full bg-surface-2 border border-stone-warm flex items-center justify-center text-[10px] font-bold text-ink-3 shrink-0">
+                      <div className="h-5 w-5 rounded-full bg-surface-2 border border-stone-warm flex items-center justify-center text-[11px] font-bold text-ink-3 shrink-0">
                         {i + 1}
                       </div>
                       {step}

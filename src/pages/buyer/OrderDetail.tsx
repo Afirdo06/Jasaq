@@ -33,7 +33,7 @@ function StatusBadge({ status }: { status: string }) {
 
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider ${
         styles[s] || 'bg-surface-2 text-ink-3'
       }`}
     >
@@ -399,7 +399,8 @@ export default function OrderDetail() {
               {showConfirmButton ? (
               <div className="space-y-3">
                 <p className="text-sm text-ink-3">
-                  Konfirmasikan penyelesaian pesanan. Tombol ini akan tersedia ketika pesanan berstatus <b>completed</b>.
+                  Periksa hasil pekerjaan terlebih dahulu. Setelah kamu konfirmasi, dana akan diteruskan ke Seller dan
+                  kamu bisa memberi ulasan.
                 </p>
                 {reviewError && (
                   <div className="bg-red-50 text-red-700 border border-red-100 rounded-xl px-4 py-3 text-sm">
@@ -419,8 +420,8 @@ export default function OrderDetail() {
                 <p className="text-sm font-semibold text-ink">Konfirmasi Pekerjaan Selesai</p>
                 <p className="text-xs text-ink-3">
                   {confirmState?.buyer_confirmed
-                    ? 'Sudah dikonfirmasi.'
-                    : 'Tombol belum tersedia sampai status sesuai.'}
+                    ? 'Kamu sudah mengonfirmasi pesanan ini.'
+                    : 'Konfirmasi dapat dilakukan setelah Seller mengirimkan hasil pekerjaan.'}
                 </p>
               </div>
             )}
@@ -431,7 +432,7 @@ export default function OrderDetail() {
               <form onSubmit={handleReviewSubmit} className="space-y-3">
                 <h3 className="font-heading font-bold text-ink">Form Review</h3>
                 <p className="text-xs text-ink-3">
-                  Isi rating dan komentar. Jika sudah pernah mereview, backend akan menolak dengan 409 (idempotent).
+                  Beri rating dan komentar untuk pesanan ini. Ulasan hanya dapat dikirim satu kali.
                 </p>
 
                 {reviewError && (
@@ -484,8 +485,8 @@ export default function OrderDetail() {
                 <h3 className="font-heading font-bold text-ink">Form Review</h3>
                 <p className="text-xs text-ink-3">
                   {reviewAlreadySubmitted
-                    ? 'Review kamu sudah tersimpan.'
-                    : 'Review belum tersedia untuk status ini.'}
+                    ? 'Ulasan kamu sudah tersimpan. Terima kasih!'
+                    : 'Ulasan dapat diberikan setelah kamu mengonfirmasi penyelesaian pesanan.'}
                 </p>
               </div>
             )}
@@ -494,7 +495,6 @@ export default function OrderDetail() {
 
         <div className="mt-6 flex items-center justify-between text-xs text-ink-4">
           <Link to="/buyer" className="hover:text-brand transition-colors">&larr; Kembali</Link>
-          <p>Catatan: Form Review bersifat idempotent via backend (409 jika sudah pernah direview).</p>
         </div>
       </div>
     </div>

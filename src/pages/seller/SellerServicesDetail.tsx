@@ -19,7 +19,7 @@ function StatusBadge({ status }: { status: string }) {
   };
   const v = map[s] ?? { label: status, className: 'bg-surface text-ink-2 border border-stone-warm' };
   return (
-    <span className={`inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${v.className}`}>
+    <span className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${v.className}`}>
       {v.label}
     </span>
   );
@@ -142,7 +142,7 @@ export default function SellerServicesDetail() {
             <ArrowLeft className="h-5 w-5 text-ink-2" />
           </button>
           <div>
-            <h1 className="text-2xl font-heading font-black text-ink">{isEditing ? 'Edit Jasa' : service.title}</h1>
+            <h1 className="text-2xl font-heading font-extrabold text-ink">{isEditing ? 'Edit Jasa' : service.title}</h1>
             {!isEditing && <div className="mt-1"><StatusBadge status={service.status} /></div>}
           </div>
         </div>
@@ -150,7 +150,7 @@ export default function SellerServicesDetail() {
         {isOwner && !isEditing && (
           <button
             onClick={() => setIsEditing(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-dark text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-brand/20 transition-all active:scale-95"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-dark text-white rounded-2xl font-extrabold text-xs uppercase tracking-wide shadow-lg shadow-brand/20 transition-all active:scale-95"
           >
             <Pencil className="h-4 w-4" /> Edit Jasa
           </button>
@@ -181,23 +181,23 @@ export default function SellerServicesDetail() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div className="p-4 bg-surface rounded-2xl text-center">
                 <DollarSign className="h-4 w-4 text-brand mx-auto mb-1" />
-                <p className="text-sm font-black text-ink">Rp {Number(service.price ?? 0).toLocaleString('id-ID')}</p>
-                <p className="text-[10px] text-ink-4 uppercase tracking-wider mt-0.5">Harga</p>
+                <p className="text-sm font-extrabold text-ink">Rp {Number(service.price ?? 0).toLocaleString('id-ID')}</p>
+                <p className="text-[11px] text-ink-4 uppercase tracking-wider mt-0.5">Harga</p>
               </div>
               <div className="p-4 bg-surface rounded-2xl text-center">
                 <Clock className="h-4 w-4 text-brand mx-auto mb-1" />
-                <p className="text-sm font-black text-ink">{service.delivery_days} Hari</p>
-                <p className="text-[10px] text-ink-4 uppercase tracking-wider mt-0.5">Waktu Kirim</p>
+                <p className="text-sm font-extrabold text-ink">{service.delivery_days} Hari</p>
+                <p className="text-[11px] text-ink-4 uppercase tracking-wider mt-0.5">Waktu Kirim</p>
               </div>
               <div className="p-4 bg-surface rounded-2xl text-center">
                 <RotateCcw className="h-4 w-4 text-brand mx-auto mb-1" />
-                <p className="text-sm font-black text-ink">{service.revision_limit}×</p>
-                <p className="text-[10px] text-ink-4 uppercase tracking-wider mt-0.5">Revisi</p>
+                <p className="text-sm font-extrabold text-ink">{service.revision_limit}×</p>
+                <p className="text-[11px] text-ink-4 uppercase tracking-wider mt-0.5">Revisi</p>
               </div>
               <div className="p-4 bg-surface rounded-2xl text-center">
                 <Star className="h-4 w-4 text-brand mx-auto mb-1" />
-                <p className="text-sm font-black text-ink">{Number(service.average_rating ?? 0).toFixed(1)}</p>
-                <p className="text-[10px] text-ink-4 uppercase tracking-wider mt-0.5">Rating</p>
+                <p className="text-sm font-extrabold text-ink">{Number(service.average_rating ?? 0).toFixed(1)}</p>
+                <p className="text-[11px] text-ink-4 uppercase tracking-wider mt-0.5">Rating</p>
               </div>
             </div>
 
@@ -212,7 +212,7 @@ export default function SellerServicesDetail() {
             )}
 
             <div>
-              <h3 className="text-xs font-black text-ink-4 uppercase tracking-widest mb-2">Deskripsi Lengkap</h3>
+              <h3 className="text-xs font-extrabold text-ink-4 uppercase tracking-wide mb-2">Deskripsi Lengkap</h3>
               <p className="text-sm text-ink-2 leading-relaxed whitespace-pre-line">{service.description}</p>
             </div>
           </div>
@@ -352,14 +352,14 @@ export default function SellerServicesDetail() {
             <button
               type="button"
               onClick={() => { setIsEditing(false); setError(null); setThumbnailFile(null); setThumbnailPreview(null); }}
-              className="flex-1 py-4 bg-white border border-stone-warm rounded-2xl font-black text-ink-3 hover:bg-surface transition-all inline-flex items-center justify-center gap-2"
+              className="flex-1 py-4 bg-white border border-stone-warm rounded-2xl font-extrabold text-ink-3 hover:bg-surface transition-all inline-flex items-center justify-center gap-2"
             >
               <X className="h-4 w-4" /> Batal
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="flex-[2] py-4 bg-brand hover:bg-brand-dark text-white rounded-2xl font-black text-lg shadow-xl shadow-brand/20 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+              className="flex-[2] py-4 bg-brand hover:bg-brand-dark text-white rounded-2xl font-extrabold text-lg shadow-xl shadow-brand/20 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {saving ? (
                 <>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Clock, ArrowRight } from 'lucide-react';
+import { Star, Clock, ArrowRight, ImageOff } from 'lucide-react';
 
 interface ServiceCardProps {
   service: any;
@@ -16,6 +16,9 @@ export default function ServiceCard({ service }: ServiceCardProps) {
   const rating = Number(service.ratingAvg || service.average_rating || 0);
   const orders = service.totalOrders || service.completed_orders_count || 0;
   const price = Number(service.price || 0);
+  // API mengirim `delivery_days`; sebagian pemanggil sudah memetakannya ke
+  // `deliveryTime`. Tanpa cadangan ini, kartu menampilkan "hari" tanpa angka.
+  const deliveryDays = Number(service.deliveryTime ?? service.delivery_days ?? 0);
 
   return (
     <Link
@@ -33,14 +36,14 @@ export default function ServiceCard({ service }: ServiceCardProps) {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-brand-light">
-            <span className="text-4xl text-brand/30">◆</span>
+            <ImageOff className="h-8 w-8 text-brand/30" strokeWidth={1.25} />
           </div>
         )}
 
         {/* Category tag — top left */}
         {service.category?.name && (
           <div className="absolute top-3 left-3">
-            <span className="badge-neutral text-[10px] bg-white/90 backdrop-blur-sm border-stone-warm/80">
+            <span className="badge-neutral text-[11px] bg-white/90 backdrop-blur-sm border-stone-warm/80">
               {service.category.name}
             </span>
           </div>
@@ -58,7 +61,7 @@ export default function ServiceCard({ service }: ServiceCardProps) {
               className="h-6 w-6 rounded-full object-cover border border-stone-warm"
             />
           ) : (
-            <div className="h-6 w-6 rounded-full bg-brand-light flex items-center justify-center text-brand text-[10px] font-bold border border-brand/20">
+            <div className="h-6 w-6 rounded-full bg-brand-light flex items-center justify-center text-brand text-[11px] font-bold border border-brand/20">
               {seller.name?.charAt(0)?.toUpperCase() || 'S'}
             </div>
           )}
@@ -83,25 +86,28 @@ export default function ServiceCard({ service }: ServiceCardProps) {
           </span>
 
           {/* Delivery */}
-          <span className="flex items-center gap-1 ml-auto">
-            <Clock className="h-3 w-3" />
-            {service.deliveryTime} hari
-          </span>
+          {deliveryDays > 0 && (
+            <span className="flex items-center gap-1 ml-auto">
+              <Clock className="h-3 w-3" />
+              {deliveryDays} hari
+            </span>
+          )}
         </div>
 
-        {/* Price + CTA */}
-        <div className="flex items-center justify-between pt-0.5">
-          <div>
-            <p className="text-[10px] text-ink-4 font-medium">Mulai dari</p>
-            <p className="text-base font-heading font-extrabold text-ink">
-              Rp{price.toLocaleString('id-ID')}
-            </p>
-          </div>
-          <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-            <div className="flex items-center gap-1 text-xs font-semibold text-brand">
-              Lihat <ArrowRight className="h-3.5 w-3.5" />
-            </div>
-          </div>
+        {/* Price */}
+        <div className="pt-0.5">
+          <p className="text-[11px] text-ink-4 font-medium">Mulai dari</p>
+          <p className="text-base font-heading font-extrabold text-ink">
+            Rp{price.toLocaleString('id-ID')}
+          </p>
+        </div>
+
+        {/* Tombol Lihat Detail — komponen wajib pada tiap layanan jasa
+            (Perancangan Antarmuka 3.2.4.3). Selalu terlihat, bukan hanya
+            saat kursor melewati kartu, agar tetap dapat diakses di perangkat
+            sentuh yang tidak punya keadaan hover. */}
+        <div className="flex items-center justify-center gap-1.5 min-h-11 rounded-xl border border-brand text-brand text-xs font-bold transition-colors group-hover:bg-brand group-hover:text-white">
+          Lihat Detail <ArrowRight className="h-3.5 w-3.5" />
         </div>
       </div>
     </Link>

@@ -52,13 +52,13 @@ export default function SellerPayouts() {
                   <p className="text-xs text-ink-3 mt-1">
                     {s.bank_account ? `${s.bank_account.bank_name} • ${s.bank_account.account_number}` : ''}
                   </p>
-                  <span className={`inline-flex items-center gap-1 mt-2 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${meta.className}`}>
+                  <span className={`inline-flex items-center gap-1 mt-2 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${meta.className}`}>
                     <Icon className="h-3 w-3" /> {meta.label}
                   </span>
                 </div>
                 <div className="text-right shrink-0">
                   <p className="text-sm font-extrabold text-ink">Rp {Number(s.net_amount ?? 0).toLocaleString('id-ID')}</p>
-                  <p className="text-[10px] text-ink-3 mt-1">
+                  <p className="text-[11px] text-ink-3 mt-1">
                     {s.transferred_at ? new Date(s.transferred_at).toLocaleDateString('id-ID') : (s.created_at ? new Date(s.created_at).toLocaleDateString('id-ID') : '')}
                   </p>
                 </div>

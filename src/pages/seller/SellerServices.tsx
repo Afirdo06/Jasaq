@@ -21,7 +21,7 @@ function StatusBadge({ status }: { status: Service['status'] | string }) {
   const v = map[s] ?? { label: String(status ?? '-'), className: 'bg-surface text-ink-2 border border-stone-warm' };
 
   return (
-    <span className={`inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${v.className}`}>
+    <span className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${v.className}`}>
       {v.label}
     </span>
   );
@@ -79,7 +79,7 @@ export default function SellerServices() {
 
         <Link
           to="/seller/services/create"
-          className="inline-flex items-center gap-2 px-5 py-3 bg-brand hover:bg-brand-dark text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-brand/20 transition-all active:scale-95"
+          className="inline-flex items-center gap-2 px-5 py-3 bg-brand hover:bg-brand-dark text-white rounded-2xl font-extrabold text-xs uppercase tracking-wide shadow-xl shadow-brand/20 transition-all active:scale-95"
         >
           <Plus className="h-4 w-4" /> Tambah Jasa Baru
         </Link>
@@ -119,7 +119,7 @@ export default function SellerServices() {
                       <h4 className="text-sm font-extrabold text-ink truncate">{sv.title}</h4>
                       <StatusBadge status={sv.status} />
                     </div>
-                    <p className="text-xs text-ink-3 mt-2 truncate">Kategori ID: {sv.categoryId}</p>
+                    <p className="text-xs text-ink-3 mt-2 truncate">Kategori: {sv.category?.name ?? '-'}</p>
                     <div className="flex items-center gap-2 mt-2">
                       <DollarSign className="h-3.5 w-3.5 text-brand" />
                       <p className="text-sm font-extrabold text-ink">Rp {Number(sv.price ?? 0).toLocaleString('id-ID')}</p>

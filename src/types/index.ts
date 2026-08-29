@@ -8,7 +8,5 @@ export * from './notification';
 export * from './review';
 export * from './admin';
 
-// Backward-compatibility export (legacy single-file types remain available)
-
-
-
+// Barrel for all domain types. Import from '../types' (this directory);
+// the legacy single-file src/types.ts was removed so the specifier is unambiguous.

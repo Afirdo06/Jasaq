@@ -15,8 +15,6 @@ export interface Message {
   fileUrl?: string;
 }
 
-// ChatOffer type lives in this same file in legacy setup.
-// Kept for backward compatibility with any direct imports.
 export interface ChatOffer {
   id: string;
   price: number;

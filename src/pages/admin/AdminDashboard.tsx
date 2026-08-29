@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import AdminSellerVerification from './AdminSellerVerification';
+import AdminBuyerVerification from './AdminBuyerVerification';
 import AdminServiceModeration from './AdminServiceModeration';
 import AdminPayouts from './AdminPayouts';
 import AdminCategoryManagement from './AdminCategoryManagement';
@@ -94,6 +95,7 @@ export default function AdminDashboard() {
   const sidebarItems = [
     { name: 'Dashboard', icon: <Activity className="h-5 w-5" /> },
     { name: 'Verifikasi Seller', icon: <ShieldCheck className="h-5 w-5" /> },
+    { name: 'Verifikasi Buyer', icon: <BadgeAlert className="h-5 w-5" /> },
     { name: 'Moderasi Jasa', icon: <LayoutGrid className="h-5 w-5" /> },
     { name: 'Kategori Jasa', icon: <LayoutGrid className="h-5 w-5" /> },
     { name: 'Daftar User', icon: <Users className="h-5 w-5" /> },
@@ -112,7 +114,30 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <div className="flex bg-surface min-h-screen">
+    <div className="bg-surface min-h-screen">
+
+      {/* Navigasi mobile. Sidebar disembunyikan di bawah lg, dan sebelumnya
+          tidak ada penggantinya sehingga kedelapan menu Admin tidak dapat
+          dijangkau sama sekali dari ponsel maupun tablet. */}
+      <div className="lg:hidden sticky top-16 z-20 bg-white border-b border-stone-warm">
+        <div className="flex gap-2 overflow-x-auto px-4 py-2.5 no-scrollbar">
+          {sidebarItems.map((item) => (
+            <button
+              key={item.name}
+              onClick={() => setActiveTab(item.name)}
+              className={`flex items-center gap-2 px-3.5 min-h-11 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+                activeTab === item.name
+                  ? 'bg-ink text-white'
+                  : 'bg-surface-2 text-ink-2 border border-stone-warm'
+              }`}
+            >
+              {item.icon} {item.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex">
       <aside className="w-64 bg-white border-r border-stone-warm hidden lg:flex flex-col p-6 sticky top-16 h-[calc(100vh-64px)]">
         <div className="space-y-2">
           {sidebarItems.map((item) => (
@@ -123,7 +148,7 @@ export default function AdminDashboard() {
           ))}
         </div>
         <div className="mt-auto p-4 bg-surface rounded-2xl border border-stone-warm">
-          <p className="text-[10px] font-black text-ink-4 uppercase tracking-widest mb-2">Admin</p>
+          <p className="text-[11px] font-extrabold text-ink-4 uppercase tracking-wide mb-2">Admin</p>
           <p className="text-xs font-bold text-ink-2 truncate">{user?.name}</p>
           <div className="flex items-center gap-2 text-xs font-bold text-success mt-1">
             <span className="w-2 h-2 bg-success rounded-full animate-pulse" /> Online
@@ -131,19 +156,19 @@ export default function AdminDashboard() {
         </div>
       </aside>
 
-      <main className="flex-1 p-8 overflow-y-auto">
+      <main className="flex-1 min-w-0 p-4 md:p-6 lg:p-8 overflow-y-auto">
         {activeTab === 'Dashboard' && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
             <header className="mb-10">
-              <h1 className="text-3xl font-heading font-black text-ink">Platform Analytics</h1>
+              <h1 className="text-3xl font-heading font-extrabold text-ink">Platform Analytics</h1>
               <p className="text-ink-3">Pantau seluruh aktivitas transaksi dan pengguna JASAQ.</p>
             </header>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
               {stats.map((stat, i) => (
                 <div key={i} className="bg-white p-6 rounded-3xl shadow-sm border border-stone-warm">
                   <div className={`w-10 h-10 ${stat.color} rounded-xl flex items-center justify-center mb-4`}>{stat.icon}</div>
-                  <p className="text-xs font-bold text-ink-4 uppercase tracking-widest mb-1">{stat.label}</p>
-                  <p className="text-2xl font-black text-ink">{loading ? '...' : stat.value}</p>
+                  <p className="text-xs font-bold text-ink-4 uppercase tracking-wide mb-1">{stat.label}</p>
+                  <p className="text-2xl font-extrabold text-ink">{loading ? '...' : stat.value}</p>
                 </div>
               ))}
             </div>
@@ -182,7 +207,7 @@ export default function AdminDashboard() {
                           <p className="text-sm font-bold text-ink tabular-nums">
                             Rp {Number(t.total_price).toLocaleString('id-ID')}
                           </p>
-                          <span className={`inline-block mt-1 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider ${gaya}`}>
+                          <span className={`inline-block mt-1 px-2 py-0.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider ${gaya}`}>
                             {t.status}
                           </span>
                         </div>
@@ -198,17 +223,27 @@ export default function AdminDashboard() {
         {activeTab === 'Verifikasi Seller' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
             <header className="mb-6">
-              <h1 className="text-3xl font-heading font-black text-ink mb-1">Verifikasi Seller️</h1>
+              <h1 className="text-3xl font-heading font-extrabold text-ink mb-1">Verifikasi Seller️</h1>
               <p className="text-ink-3">Tinjau dokumen calon seller sebelum disetujui.</p>
             </header>
             <AdminSellerVerification />
           </motion.div>
         )}
 
+        {activeTab === 'Verifikasi Buyer' && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
+            <header className="mb-6">
+              <h1 className="text-3xl font-heading font-extrabold text-ink mb-1">Verifikasi Buyer</h1>
+              <p className="text-ink-3">Tinjau dokumen identitas buyer untuk lencana Buyer Terverifikasi (opsional, tidak memblokir checkout).</p>
+            </header>
+            <AdminBuyerVerification />
+          </motion.div>
+        )}
+
         {activeTab === 'Moderasi Jasa' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
             <header className="mb-6">
-              <h1 className="text-3xl font-heading font-black text-ink mb-1">Moderasi Jasa</h1>
+              <h1 className="text-3xl font-heading font-extrabold text-ink mb-1">Moderasi Jasa</h1>
               <p className="text-ink-3">Tinjau dan setujui jasa sebelum tampil di marketplace.</p>
             </header>
             <AdminServiceModeration />
@@ -218,7 +253,7 @@ export default function AdminDashboard() {
         {activeTab === 'Kategori Jasa' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
             <header className="mb-6">
-              <h1 className="text-3xl font-heading font-black text-ink mb-1">Kategori Jasa️</h1>
+              <h1 className="text-3xl font-heading font-extrabold text-ink mb-1">Kategori Jasa️</h1>
               <p className="text-ink-3">Kelola kategori jasa dari dashboard admin.</p>
             </header>
             <AdminCategoryManagement />
@@ -229,7 +264,7 @@ export default function AdminDashboard() {
 
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
             <header className="mb-6">
-              <h1 className="text-3xl font-heading font-black text-ink mb-1">Daftar Pengguna</h1>
+              <h1 className="text-3xl font-heading font-extrabold text-ink mb-1">Daftar Pengguna</h1>
               <p className="text-ink-3">Manajemen semua pengguna yang terdaftar di platform JASAQ.</p>
             </header>
             {loading ? (
@@ -239,7 +274,7 @@ export default function AdminDashboard() {
             ) : (
               <div className="bg-white rounded-3xl shadow-sm border border-stone-warm overflow-hidden">
                 <table className="w-full text-left">
-                  <thead className="bg-surface text-[10px] font-black text-ink-4 uppercase tracking-widest border-b border-stone-warm">
+                  <thead className="bg-surface text-[11px] font-extrabold text-ink-4 uppercase tracking-wide border-b border-stone-warm">
                     <tr>
                       <th className="px-6 py-4">Nama / Username</th>
                       <th className="px-6 py-4">Email</th>
@@ -259,7 +294,7 @@ export default function AdminDashboard() {
                         </td>
                         <td className="px-6 py-4 text-ink-2">{u.email}</td>
                         <td className="px-6 py-4">
-                          <span className="px-2 py-1 rounded-lg text-[10px] font-black uppercase bg-stone-warm text-ink border border-stone-warm">
+                          <span className="px-2 py-1 rounded-lg text-[11px] font-extrabold uppercase bg-stone-warm text-ink border border-stone-warm">
                             {u.role}
                           </span>
                         </td>
@@ -268,7 +303,7 @@ export default function AdminDashboard() {
                           {new Date(u.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
                         </td>
                         <td className="px-6 py-4">
-                          <span className={`px-2 py-1 rounded-lg text-[10px] font-black uppercase border ${
+                          <span className={`px-2 py-1 rounded-lg text-[11px] font-extrabold uppercase border ${
                             u.status === 'suspended'
                               ? 'bg-red-50 text-red-600 border-red-100'
                               : 'bg-success/10 text-success border-success/15'
@@ -282,7 +317,7 @@ export default function AdminDashboard() {
                               type="button"
                               disabled={updatingUserId === u.id}
                               onClick={() => handleToggleUserStatus(u)}
-                              className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all disabled:opacity-50 ${
+                              className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold uppercase tracking-wider transition-all disabled:opacity-50 ${
                                 u.status === 'suspended'
                                   ? 'bg-success hover:brightness-90 text-white'
                                   : 'bg-red-50 hover:bg-red-100 text-red-600 border border-red-100'
@@ -315,7 +350,7 @@ export default function AdminDashboard() {
         {activeTab === 'Histori Transaksi' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
             <header className="mb-6">
-              <h1 className="text-3xl font-heading font-black text-ink mb-1">Histori Transaksi</h1>
+              <h1 className="text-3xl font-heading font-extrabold text-ink mb-1">Histori Transaksi</h1>
               <p className="text-ink-3">Daftar semua transaksi escrow/order di platform JASAQ.</p>
             </header>
             {loading ? (
@@ -325,7 +360,7 @@ export default function AdminDashboard() {
             ) : (
               <div className="bg-white rounded-3xl shadow-sm border border-stone-warm overflow-hidden">
                 <table className="w-full text-left">
-                  <thead className="bg-surface text-[10px] font-black text-ink-4 uppercase tracking-widest border-b border-stone-warm">
+                  <thead className="bg-surface text-[11px] font-extrabold text-ink-4 uppercase tracking-wide border-b border-stone-warm">
                     <tr>
                       <th className="px-6 py-4">Order Code</th>
                       <th className="px-6 py-4">Jasa</th>
@@ -349,14 +384,14 @@ export default function AdminDashboard() {
                             <p><span className="text-ink-4">S:</span> <span className="font-bold text-ink-2">{tx.seller?.name}</span></p>
                           </div>
                         </td>
-                        <td className="px-6 py-4 font-black text-ink">Rp {tx.total_price.toLocaleString('id-ID')}</td>
+                        <td className="px-6 py-4 font-extrabold text-ink">Rp {tx.total_price.toLocaleString('id-ID')}</td>
                         <td className="px-6 py-4">
-                          <span className="px-2 py-1 rounded text-[10px] font-black uppercase bg-stone-warm text-ink border border-stone-warm">
+                          <span className="px-2 py-1 rounded text-[11px] font-extrabold uppercase bg-stone-warm text-ink border border-stone-warm">
                             {tx.status}
                           </span>
                         </td>
                         <td className="px-6 py-4">
-                          <span className="px-2 py-1 rounded text-[10px] font-black uppercase bg-stone-warm text-ink border border-stone-warm">
+                          <span className="px-2 py-1 rounded text-[11px] font-extrabold uppercase bg-stone-warm text-ink border border-stone-warm">
                             {tx.payment_status}
                           </span>
                         </td>
@@ -383,7 +418,7 @@ export default function AdminDashboard() {
         {activeTab === 'Pencairan Dana' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
             <header className="mb-6">
-              <h1 className="text-3xl font-heading font-black text-ink mb-1">Pencairan Dana Jasa</h1>
+              <h1 className="text-3xl font-heading font-extrabold text-ink mb-1">Pencairan Dana Jasa</h1>
               <p className="text-ink-3">
                 Tinjau order selesai yang dananya harus ditransfer secara manual ke rekening Seller terdaftar.
               </p>
@@ -393,6 +428,7 @@ export default function AdminDashboard() {
         )}
 
       </main>
+      </div>
     </div>
   );
 }

@@ -93,12 +93,12 @@ export default function CreateService() {
           <div className="w-20 h-20 bg-amber-50 rounded-full flex items-center justify-center mx-auto">
             <Clock className="h-10 w-10 text-amber-500" />
           </div>
-          <h2 className="text-3xl font-heading font-black text-ink">Jasa Menunggu Peninjauan</h2>
+          <h2 className="text-3xl font-heading font-extrabold text-ink">Jasa Menunggu Peninjauan</h2>
           <p className="text-ink-3 font-medium leading-relaxed">
             Jasa Anda berhasil dikirim! Tim admin JASAQ akan meninjau dalam 1×24 jam. Anda akan mendapat notifikasi setelah disetujui.
           </p>
           <div className="flex gap-3 justify-center">
-            <div className="px-4 py-2 bg-amber-50 border border-amber-200 rounded-xl text-amber-700 text-xs font-black uppercase tracking-widest">
+            <div className="px-4 py-2 bg-amber-50 border border-amber-200 rounded-xl text-amber-700 text-xs font-extrabold uppercase tracking-wide">
               Status: Pending Review
             </div>
           </div>
@@ -116,13 +116,13 @@ export default function CreateService() {
             <ArrowLeft className="h-5 w-5 text-ink-2" />
           </Link>
           <div>
-            <h1 className="text-3xl font-heading font-black text-ink">Buat Jasa Baru</h1>
+            <h1 className="text-3xl font-heading font-extrabold text-ink">Buat Jasa Baru</h1>
             <p className="text-ink-3">Tawarkan keahlianmu ke ribuan pembeli di JASAQ.</p>
           </div>
         </div>
         <div className="hidden md:flex items-center gap-2 px-4 py-2 bg-amber-50 border border-amber-200 rounded-xl">
           <Clock className="h-4 w-4 text-amber-500" />
-          <span className="text-xs font-black text-amber-700">Jasa akan di-review admin</span>
+          <span className="text-xs font-extrabold text-amber-700">Jasa akan di-review admin</span>
         </div>
       </header>
 
@@ -137,7 +137,7 @@ export default function CreateService() {
         {/* Section 1: Basic Info */}
         <section className="bg-white rounded-[2rem] p-8 shadow-sm border border-stone-warm space-y-6">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-8 h-8 bg-brand/10 text-brand rounded-lg flex items-center justify-center font-black text-xs">1</div>
+            <div className="w-8 h-8 bg-brand/10 text-brand rounded-lg flex items-center justify-center font-extrabold text-xs">1</div>
             <h3 className="font-heading font-bold text-ink">Informasi Dasar</h3>
           </div>
 
@@ -154,8 +154,8 @@ export default function CreateService() {
                 maxLength={100}
               />
               <div className="flex justify-between px-1">
-                <p className="text-[10px] text-ink-4">Judul harus menarik dan menjelaskan jasa secara singkat.</p>
-                <span className="text-[10px] font-bold text-ink-4">{formData.title.length}/100</span>
+                <p className="text-[11px] text-ink-4">Judul harus menarik dan menjelaskan jasa secara singkat.</p>
+                <span className="text-[11px] font-bold text-ink-4">{formData.title.length}/100</span>
               </div>
             </div>
 
@@ -192,7 +192,7 @@ export default function CreateService() {
         {/* Section 2: Description & Price */}
         <section className="bg-white rounded-[2rem] p-8 shadow-sm border border-stone-warm space-y-6">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-8 h-8 bg-brand/10 text-brand rounded-lg flex items-center justify-center font-black text-xs">2</div>
+            <div className="w-8 h-8 bg-brand/10 text-brand rounded-lg flex items-center justify-center font-extrabold text-xs">2</div>
             <h3 className="font-heading font-bold text-ink">Deskripsi & Harga</h3>
           </div>
 
@@ -262,7 +262,7 @@ export default function CreateService() {
         {/* Section 3: Media */}
         <section className="bg-white rounded-[2rem] p-8 shadow-sm border border-stone-warm space-y-6">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-8 h-8 bg-brand/10 text-brand rounded-lg flex items-center justify-center font-black text-xs">3</div>
+            <div className="w-8 h-8 bg-brand/10 text-brand rounded-lg flex items-center justify-center font-extrabold text-xs">3</div>
             <h3 className="font-heading font-bold text-ink">Media Jasa</h3>
           </div>
 
@@ -283,7 +283,7 @@ export default function CreateService() {
                     </div>
                     <div className="text-center">
                       <p className="text-xs font-bold text-ink">Klik untuk upload thumbnail</p>
-                      <p className="text-[10px] text-ink-4">JPG, PNG, WebP · Maks 2MB</p>
+                      <p className="text-[11px] text-ink-4">JPG, PNG, WebP · Maks 2MB</p>
                     </div>
                   </>
                 )}
@@ -291,7 +291,7 @@ export default function CreateService() {
             </div>
 
             <div className="bg-brand/5 p-6 rounded-3xl border border-brand/10 h-fit self-center">
-              <div className="flex items-center gap-2 text-brand font-black text-xs uppercase tracking-widest mb-3">
+              <div className="flex items-center gap-2 text-brand font-extrabold text-xs uppercase tracking-wide mb-3">
                 <AlertCircle className="h-4 w-4" /> Tips Berjualan
               </div>
               <ul className="space-y-2 text-xs text-brand/70 font-medium leading-relaxed">
@@ -308,7 +308,7 @@ export default function CreateService() {
         {/* Section 4: Legal */}
         <section className="bg-ink text-white rounded-[2rem] p-8 shadow-xl space-y-6">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-8 h-8 bg-white/10 text-white rounded-lg flex items-center justify-center font-black text-xs">4</div>
+            <div className="w-8 h-8 bg-white/10 text-white rounded-lg flex items-center justify-center font-extrabold text-xs">4</div>
             <h3 className="font-heading font-bold">Kepatuhan Hukum & Peraturan</h3>
           </div>
 
@@ -332,7 +332,7 @@ export default function CreateService() {
                   onChange={(e) => setAgreedToTerms(e.target.checked)}
                   required
                 />
-                <label htmlFor="legal-check" className="text-[10px] font-bold text-white/80 cursor-pointer">
+                <label htmlFor="legal-check" className="text-[11px] font-bold text-white/80 cursor-pointer">
                   Saya menyatakan bahwa jasa yang saya tawarkan tidak melanggar hukum Negara Republik Indonesia dan kebijakan JASAQ.
                 </label>
               </div>
@@ -344,14 +344,14 @@ export default function CreateService() {
           <button
             type="button"
             onClick={() => navigate('/seller/dashboard')}
-            className="flex-1 py-4 bg-white border border-stone-warm rounded-2xl font-black text-ink-3 hover:bg-surface transition-all"
+            className="flex-1 py-4 bg-white border border-stone-warm rounded-2xl font-extrabold text-ink-3 hover:bg-surface transition-all"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="flex-[2] py-4 bg-brand hover:bg-brand-dark text-white rounded-2xl font-black text-lg shadow-xl shadow-brand/20 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+            className="flex-[2] py-4 bg-brand hover:bg-brand-dark text-white rounded-2xl font-extrabold text-lg shadow-xl shadow-brand/20 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {loading ? (
               <>

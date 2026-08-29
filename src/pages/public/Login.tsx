@@ -15,14 +15,22 @@ export default function Login() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (loading) return; // guards against a double-fire submitting (and racing) twice
     setLoading(true);
     setError('');
     try {
       const user = await login(email, password);
       setLoading(false);
       toast.success('Login berhasil. Selamat datang di JASAQ.');
+
+      // Consume the one-shot redirect left by Register.tsx when the user picked "Seller"
+      // at sign-up but the account is still a plain Buyer (no auto-login on register).
+      const postLoginIntent = sessionStorage.getItem('jasaq_post_login_intent');
+      if (postLoginIntent) sessionStorage.removeItem('jasaq_post_login_intent');
+
       if (user?.role === 'admin') navigate('/admin');
       else if (user?.role === 'seller') navigate('/seller/dashboard');
+      else if (postLoginIntent === 'become-seller') navigate('/buyer/become-seller');
       else navigate('/buyer/dashboard');
     } catch (err: any) {
       setLoading(false);

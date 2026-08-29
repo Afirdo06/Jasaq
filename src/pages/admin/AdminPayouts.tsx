@@ -154,7 +154,7 @@ export default function AdminPayouts() {
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 whitespace-nowrap ${
+              className={`px-5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all duration-200 whitespace-nowrap ${
                 activeTab === tab ? 'bg-white text-brand shadow-sm' : 'text-ink-3 hover:text-ink-2'
               }`}
             >
@@ -179,7 +179,7 @@ export default function AdminPayouts() {
           <button
             onClick={handleGenerate}
             disabled={isGenerating}
-            className="shrink-0 flex items-center gap-2 px-4 py-3 bg-ink hover:bg-ink text-white rounded-2xl text-xs font-black uppercase tracking-wider transition-all disabled:opacity-50"
+            className="shrink-0 flex items-center gap-2 px-4 py-3 bg-ink hover:bg-ink text-white rounded-2xl text-xs font-extrabold uppercase tracking-wider transition-all disabled:opacity-50"
           >
             {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             Generate Settlement
@@ -205,10 +205,10 @@ export default function AdminPayouts() {
             <table className="w-full text-left border-collapse">
               <thead className="bg-surface border-b border-stone-warm">
                 <tr>
-                  <th className="px-6 py-4 text-[10px] font-black text-ink-4 uppercase tracking-widest">Order & Seller</th>
-                  <th className="px-6 py-4 text-[10px] font-black text-ink-4 uppercase tracking-widest">Rekening Tujuan</th>
-                  <th className="px-6 py-4 text-[10px] font-black text-ink-4 uppercase tracking-widest">Jumlah Bersih</th>
-                  <th className="px-6 py-4 text-[10px] font-black text-ink-4 uppercase tracking-widest text-right">Aksi</th>
+                  <th className="px-6 py-4 text-[11px] font-extrabold text-ink-4 uppercase tracking-wide">Order & Seller</th>
+                  <th className="px-6 py-4 text-[11px] font-extrabold text-ink-4 uppercase tracking-wide">Rekening Tujuan</th>
+                  <th className="px-6 py-4 text-[11px] font-extrabold text-ink-4 uppercase tracking-wide">Jumlah Bersih</th>
+                  <th className="px-6 py-4 text-[11px] font-extrabold text-ink-4 uppercase tracking-wide text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface text-sm">
@@ -229,7 +229,7 @@ export default function AdminPayouts() {
                           <div className="space-y-1 bg-surface p-3 rounded-2xl border border-stone-warm max-w-[240px]">
                             <div className="flex items-center gap-1.5">
                               <Landmark className="h-3.5 w-3.5 text-ink-3 shrink-0" />
-                              <span className="text-xs font-black text-ink uppercase tracking-tight">{bank.bank_name}</span>
+                              <span className="text-xs font-extrabold text-ink uppercase tracking-tight">{bank.bank_name}</span>
                             </div>
                             <div className="flex items-center justify-between gap-2">
                               <span className="font-mono text-xs font-bold text-ink-2 tracking-wider">{bank.account_number}</span>
@@ -241,7 +241,7 @@ export default function AdminPayouts() {
                                 {copiedId === String(s.id) ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
                               </button>
                             </div>
-                            <p className="text-[10px] font-bold text-ink-4 uppercase truncate">a.n. {bank.account_holder_name}</p>
+                            <p className="text-[11px] font-bold text-ink-4 uppercase truncate">a.n. {bank.account_holder_name}</p>
                           </div>
                         ) : (
                           <div className="text-xs text-amber-600 bg-amber-50 border border-amber-100 p-3 rounded-2xl flex items-center gap-2 max-w-[240px]">
@@ -253,9 +253,9 @@ export default function AdminPayouts() {
 
                       <td className="px-6 py-5">
                         <div className="space-y-0.5">
-                          <p className="font-black text-success text-base">Rp {Number(s.net_amount).toLocaleString('id-ID')}</p>
+                          <p className="font-extrabold text-success text-base">Rp {Number(s.net_amount).toLocaleString('id-ID')}</p>
                           {Number(s.platform_fee) > 0 && (
-                            <p className="text-[10px] text-ink-4 font-bold uppercase tracking-wider">
+                            <p className="text-[11px] text-ink-4 font-bold uppercase tracking-wider">
                               Fee: Rp {Number(s.platform_fee).toLocaleString('id-ID')}
                             </p>
                           )}
@@ -266,7 +266,7 @@ export default function AdminPayouts() {
                         {s.status === 'pending' && (
                           <button
                             onClick={() => setProcessModal({ isOpen: true, settlement: s })}
-                            className="px-4 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider shadow-sm transition-all duration-200 active:scale-95 bg-brand hover:bg-brand-dark text-white shadow-brand/10 hover:shadow-brand/20"
+                            className="px-4 py-2.5 rounded-2xl text-xs font-extrabold uppercase tracking-wider shadow-sm transition-all duration-200 active:scale-95 bg-brand hover:bg-brand-dark text-white shadow-brand/10 hover:shadow-brand/20"
                           >
                             Proses Transfer
                           </button>
@@ -274,17 +274,17 @@ export default function AdminPayouts() {
                         {s.status === 'processing' && (
                           <button
                             onClick={() => setConfirmModal({ isOpen: true, settlement: s })}
-                            className="px-4 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider shadow-sm transition-all duration-200 active:scale-95 bg-success hover:brightness-90 text-white"
+                            className="px-4 py-2.5 rounded-2xl text-xs font-extrabold uppercase tracking-wider shadow-sm transition-all duration-200 active:scale-95 bg-success hover:brightness-90 text-white"
                           >
                             Konfirmasi Selesai
                           </button>
                         )}
                         {s.status === 'transferred' && (
                           <div className="inline-flex flex-col items-end gap-1">
-                            <span className="px-3 py-1.5 bg-success/15 text-success rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+                            <span className="px-3 py-1.5 bg-success/15 text-success rounded-xl text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1">
                               <Check className="h-3 w-3" /> Transferred
                             </span>
-                            <span className="text-[9px] text-ink-4 font-semibold">
+                            <span className="text-[11px] text-ink-4 font-semibold">
                               {s.transferred_at ? new Date(s.transferred_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}
                             </span>
                           </div>
@@ -306,10 +306,10 @@ export default function AdminPayouts() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-[2.5rem] p-8 max-w-md w-full shadow-2xl space-y-6 border border-stone-warm/50"
+              className="bg-white rounded-2xl p-8 max-w-md w-full shadow-[var(--shadow-strong)] space-y-6 border border-stone-warm/50"
             >
               <div className="space-y-2">
-                <h3 className="text-xl font-heading font-black text-ink tracking-tight">Proses Transfer</h3>
+                <h3 className="text-xl font-heading font-extrabold text-ink tracking-tight">Proses Transfer</h3>
                 <p className="text-sm font-medium text-ink-3 leading-relaxed">
                   Lakukan transfer manual ke rekening seller, lalu masukkan nomor referensi transfer sebagai bukti.
                 </p>
@@ -327,12 +327,12 @@ export default function AdminPayouts() {
                 <div className="h-px bg-stone-warm/60 my-1"></div>
                 <div className="flex justify-between items-center">
                   <span className="text-xs font-semibold text-ink-4 uppercase">Jumlah Transfer:</span>
-                  <span className="text-lg font-black text-success">Rp {Number(processModal.settlement.net_amount).toLocaleString('id-ID')}</span>
+                  <span className="text-lg font-extrabold text-success">Rp {Number(processModal.settlement.net_amount).toLocaleString('id-ID')}</span>
                 </div>
               </div>
 
               <div>
-                <label className="text-[10px] font-black text-ink-4 uppercase tracking-widest">Nomor Referensi Transfer</label>
+                <label className="text-[11px] font-extrabold text-ink-4 uppercase tracking-wide">Nomor Referensi Transfer</label>
                 <input
                   type="text"
                   value={transferReference}
@@ -346,7 +346,7 @@ export default function AdminPayouts() {
                 <button
                   type="button"
                   onClick={() => { setProcessModal({ isOpen: false, settlement: null }); setTransferReference(''); }}
-                  className="flex-1 py-4 bg-stone-warm hover:bg-stone-warm text-ink-2 rounded-2xl font-black text-xs uppercase tracking-wider transition-all duration-200"
+                  className="flex-1 py-4 bg-stone-warm hover:bg-stone-warm text-ink-2 rounded-2xl font-extrabold text-xs uppercase tracking-wider transition-all duration-200"
                 >
                   Batal
                 </button>
@@ -354,7 +354,7 @@ export default function AdminPayouts() {
                   type="button"
                   disabled={isSubmitting || !transferReference.trim()}
                   onClick={handleProcess}
-                  className="flex-1 py-4 bg-brand hover:bg-brand-dark text-white rounded-2xl font-black text-xs uppercase tracking-wider shadow-lg shadow-brand/10 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="flex-1 py-4 bg-brand hover:bg-brand-dark text-white rounded-2xl font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-brand/10 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {isSubmitting ? <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" /> : <span>Simpan & Proses</span>}
                 </button>
@@ -370,10 +370,10 @@ export default function AdminPayouts() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-[2.5rem] p-8 max-w-md w-full shadow-2xl space-y-6 border border-stone-warm/50"
+              className="bg-white rounded-2xl p-8 max-w-md w-full shadow-[var(--shadow-strong)] space-y-6 border border-stone-warm/50"
             >
               <div className="space-y-2">
-                <h3 className="text-xl font-heading font-black text-ink tracking-tight">Konfirmasi Transfer Selesai</h3>
+                <h3 className="text-xl font-heading font-extrabold text-ink tracking-tight">Konfirmasi Transfer Selesai</h3>
                 <p className="text-sm font-medium text-ink-3 leading-relaxed">
                   Menandai transfer akan mengirimkan notifikasi kepada <strong>{confirmModal.settlement.seller?.name}</strong> bahwa dana telah diterima di rekeningnya.
                 </p>
@@ -383,7 +383,7 @@ export default function AdminPayouts() {
                 <button
                   type="button"
                   onClick={() => setConfirmModal({ isOpen: false, settlement: null })}
-                  className="flex-1 py-4 bg-stone-warm hover:bg-stone-warm text-ink-2 rounded-2xl font-black text-xs uppercase tracking-wider transition-all duration-200"
+                  className="flex-1 py-4 bg-stone-warm hover:bg-stone-warm text-ink-2 rounded-2xl font-extrabold text-xs uppercase tracking-wider transition-all duration-200"
                 >
                   Batal
                 </button>
@@ -391,7 +391,7 @@ export default function AdminPayouts() {
                   type="button"
                   disabled={isSubmitting}
                   onClick={handleConfirmTransfer}
-                  className="flex-1 py-4 bg-success hover:brightness-90 text-white rounded-2xl font-black text-xs uppercase tracking-wider shadow-lg transition-all duration-200 flex items-center justify-center gap-2"
+                  className="flex-1 py-4 bg-success hover:brightness-90 text-white rounded-2xl font-extrabold text-xs uppercase tracking-wider shadow-lg transition-all duration-200 flex items-center justify-center gap-2"
                 >
                   {isSubmitting ? <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" /> : <span>Ya, Sudah Diterima</span>}
                 </button>

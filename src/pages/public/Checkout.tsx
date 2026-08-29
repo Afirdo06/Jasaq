@@ -54,13 +54,11 @@ export default function Checkout() {
 
         window.snap.pay(snapToken, {
           onSuccess: function (result: any) {
-            console.log('Payment successful:', result);
             setIsProcessing(false);
             setIsSuccess(true);
             setTimeout(() => navigate('/buyer/dashboard'), 2000);
           },
           onPending: function (result: any) {
-            console.log('Payment pending:', result);
             setIsProcessing(false);
             setIsSuccess(true);
             setTimeout(() => navigate('/buyer/dashboard'), 2000);
@@ -71,7 +69,6 @@ export default function Checkout() {
             setError('Pembayaran gagal atau dibatalkan. Silakan coba lagi.');
           },
           onClose: function () {
-            console.log('Payment dialog closed');
             setIsProcessing(false);
           }
         });
@@ -113,7 +110,6 @@ export default function Checkout() {
     );
   }
 
-  const { platformFee, total } = orderService.calculateTotals(service.price);
 
   if (isSuccess) {
     return (
@@ -220,22 +216,27 @@ export default function Checkout() {
             <div className="card p-8 sticky top-24 space-y-6 shadow-[var(--shadow-strong)]">
               <h3 className="font-heading font-extrabold text-ink">Ringkasan Pembayaran</h3>
               
+              {/* Rincian harus sama persis dengan jumlah yang ditagihkan Midtrans.
+                  Sebelumnya baris "Biaya Platform (5%)" ikut dijumlahkan ke total,
+                  padahal backend hanya menagih harga jasa, sehingga angka yang
+                  dilihat pembeli berbeda dari yang benar-benar dibayar. */}
               <div className="space-y-3">
                 <div className="flex justify-between text-sm">
                   <span className="text-ink-3">Harga Jasa</span>
                   <span className="font-semibold text-ink">Rp {Number(service.price).toLocaleString('id-ID')}</span>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <div className="flex items-center gap-1.5 text-ink-3">
-                    Biaya Platform (5%) <Info className="h-3.5 w-3.5 text-ink-4" />
-                  </div>
-                  <span className="font-semibold text-ink">Rp {platformFee.toLocaleString('id-ID')}</span>
-                </div>
                 <div className="pt-4 border-t border-stone-warm flex justify-between">
                   <span className="font-heading font-bold text-ink">Total Pembayaran</span>
                   <span className="text-2xl font-heading font-extrabold text-brand">
-                    Rp {total.toLocaleString('id-ID')}
+                    Rp {Number(service.price).toLocaleString('id-ID')}
                   </span>
+                </div>
+                <div className="flex items-start gap-2 pt-1">
+                  <Info className="h-3.5 w-3.5 text-ink-4 shrink-0 mt-0.5" />
+                  <p className="text-[11px] text-ink-4 leading-relaxed">
+                    Dana ditahan sistem dan baru diteruskan ke Seller setelah kamu
+                    mengonfirmasi hasil pekerjaan.
+                  </p>
                 </div>
               </div>
 

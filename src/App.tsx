@@ -73,7 +73,7 @@ export default function App() {
     }
   };
 
-  const register = async (data: { name: string; username: string; email: string; password: string; password_confirmation?: string }) => {
+  const register = async (data: { name: string; username: string; email: string; password: string; password_confirmation?: string; role?: 'buyer' | 'seller' }) => {
     try {
       const user = await authService.register(data);
       setUser(user);
@@ -98,6 +98,11 @@ export default function App() {
     return updated;
   };
 
+  const refreshUser = async () => {
+    const verifiedUser = await authService.checkAuth();
+    setUser(verifiedUser);
+  };
+
   return (
     <AppContext.Provider value={{
       user,
@@ -106,6 +111,7 @@ export default function App() {
       register,
       logout,
       updateProfile,
+      refreshUser,
       isLoading
     }}>
       <Router>

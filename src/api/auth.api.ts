@@ -49,6 +49,16 @@ export const authApi = {
     return (await apiClient.get<User>('/user')) as unknown as User;
   },
 
+  async sendOtp(email: string): Promise<{ message: string }> {
+    await getCsrfCookie();
+    return (await apiClient.post('/email/otp/send', { email })) as unknown as { message: string };
+  },
+
+  async verifyOtp(email: string, code: string): Promise<{ message: string }> {
+    await getCsrfCookie();
+    return (await apiClient.post('/email/otp/verify', { email, code })) as unknown as { message: string };
+  },
+
   // Dikirim sebagai multipart agar avatar bisa ikut diunggah.
   async updateProfile(data: FormData): Promise<User> {
     await getCsrfCookie();

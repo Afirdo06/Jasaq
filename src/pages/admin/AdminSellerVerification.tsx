@@ -67,7 +67,7 @@ export default function AdminSellerVerification() {
       <div className="flex gap-2">
         {(['pending', 'approved', 'rejected'] as const).map(s => (
           <button key={s} onClick={() => setFilter(s)}
-            className={clsx('px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all',
+            className={clsx('px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wide transition-all',
               filter === s ? 'bg-brand text-white shadow-lg' : 'bg-white border border-stone-warm text-ink-3 hover:bg-surface')}>
             {s === 'pending' ? 'Pending' : s === 'approved' ? 'Approved' : 'Rejected'}
           </button>
@@ -84,7 +84,7 @@ export default function AdminSellerVerification() {
       ) : (
         <div className="bg-white rounded-3xl shadow-sm border border-stone-warm overflow-hidden">
           <table className="w-full text-left">
-            <thead className="bg-surface text-[10px] font-black text-ink-4 uppercase tracking-widest border-b border-stone-warm">
+            <thead className="bg-surface text-[11px] font-extrabold text-ink-4 uppercase tracking-wide border-b border-stone-warm">
               <tr>
                 <th className="px-6 py-4">Pemohon</th>
                 <th className="px-6 py-4">No. Identitas</th>
@@ -99,14 +99,14 @@ export default function AdminSellerVerification() {
                 <tr key={v.id} className="hover:bg-surface/50 transition-colors text-sm">
                   <td className="px-6 py-4">
                     <div>
-                      <p className="font-black text-ink">{v.full_name}</p>
+                      <p className="font-extrabold text-ink">{v.full_name}</p>
                       <p className="text-xs text-ink-4">{v.user?.email}</p>
                     </div>
                   </td>
                   <td className="px-6 py-4 font-mono text-xs text-ink-3">{v.identity_number}</td>
                   <td className="px-6 py-4 text-ink-2">{v.phone}</td>
                   <td className="px-6 py-4">
-                    <span className={clsx('px-2 py-1 rounded text-[10px] font-black uppercase', statusColor[v.status])}>
+                    <span className={clsx('px-2 py-1 rounded text-[11px] font-extrabold uppercase', statusColor[v.status])}>
                       {v.status}
                     </span>
                   </td>
@@ -130,12 +130,12 @@ export default function AdminSellerVerification() {
         {selected && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white rounded-[2.5rem] w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
+              className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-[var(--shadow-strong)] flex flex-col">
               <div className="p-6 border-b border-stone-warm flex justify-between items-center">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-brand/10 text-brand rounded-xl flex items-center justify-center"><ShieldCheck className="h-5 w-5" /></div>
                   <div>
-                    <h3 className="font-heading font-black text-ink">Verifikasi Seller</h3>
+                    <h3 className="font-heading font-extrabold text-ink">Verifikasi Seller</h3>
                     <p className="text-xs text-ink-4">ID #{selected.id} · {selected.user?.email}</p>
                   </div>
                 </div>
@@ -155,13 +155,13 @@ export default function AdminSellerVerification() {
                         { label: 'Bank / E-Wallet', value: `${selected.bank_name || '-'} (${selected.bank_account_number || '-'})` },
                       ].map(({ label, value }) => (
                         <div key={label} className="p-4 bg-surface rounded-2xl">
-                          <p className="text-[10px] text-ink-4 uppercase font-bold mb-1">{label}</p>
+                          <p className="text-[11px] text-ink-4 uppercase font-bold mb-1">{label}</p>
                           <p className="text-sm font-bold text-ink">{value}</p>
                         </div>
                       ))}
                       {selected.portfolio_link && (
                         <div className="p-4 bg-surface rounded-2xl">
-                          <p className="text-[10px] text-ink-4 uppercase font-bold mb-1">Portfolio</p>
+                          <p className="text-[11px] text-ink-4 uppercase font-bold mb-1">Portfolio</p>
                           <a href={selected.portfolio_link} target="_blank" rel="noreferrer"
                             className="text-sm font-bold text-brand flex items-center gap-1 hover:underline">
                             <ExternalLink className="h-4 w-4" /> Buka Link
@@ -171,7 +171,7 @@ export default function AdminSellerVerification() {
                     </div>
 
                     <div className="space-y-3">
-                      <p className="text-xs font-black text-ink uppercase tracking-widest">Dokumen</p>
+                      <p className="text-xs font-extrabold text-ink uppercase tracking-wide">Dokumen</p>
                       <p className="text-xs text-ink-4 -mt-1">Klik gambar untuk memperbesar dan memeriksa detail dokumen.</p>
                       {[
                         { label: 'KTP / Identitas', url: selected.identity_document },
@@ -188,7 +188,7 @@ export default function AdminSellerVerification() {
                               </div>
                               {url && (
                                 <a href={url} target="_blank" rel="noreferrer"
-                                  className="text-[10px] font-black text-brand uppercase tracking-widest flex items-center gap-1 hover:underline">
+                                  className="text-[11px] font-extrabold text-brand uppercase tracking-wide flex items-center gap-1 hover:underline">
                                   <ExternalLink className="h-3 w-3" /> Tab Baru
                                 </a>
                               )}
@@ -221,7 +221,7 @@ export default function AdminSellerVerification() {
                     </button>
                     {selected.status === 'rejected' && selected.rejection_reason && (
                       <div className="p-4 bg-red-50 border border-red-100 rounded-2xl">
-                        <p className="text-xs font-black text-red-600 mb-1">Alasan Penolakan Sebelumnya</p>
+                        <p className="text-xs font-extrabold text-red-600 mb-1">Alasan Penolakan Sebelumnya</p>
                         <p className="text-sm text-red-700">{selected.rejection_reason}</p>
                       </div>
                     )}
@@ -230,7 +230,7 @@ export default function AdminSellerVerification() {
 
                 {showRejectForm && (
                   <div className="mt-6 space-y-3">
-                    <label className="text-sm font-black text-ink">Alasan Penolakan <span className="text-red-400">*</span></label>
+                    <label className="text-sm font-extrabold text-ink">Alasan Penolakan <span className="text-red-400">*</span></label>
                     <textarea rows={3} value={rejectReason} onChange={e => setRejectReason(e.target.value)}
                       placeholder="Jelaskan alasan penolakan secara spesifik..."
                       className="w-full px-4 py-3 bg-surface border border-stone-warm rounded-2xl outline-none focus:ring-2 focus:ring-red-400 text-sm" />
@@ -242,12 +242,12 @@ export default function AdminSellerVerification() {
                 <div className="p-6 border-t border-stone-warm flex gap-3">
                   {selected.status === 'pending' && (
                     <button onClick={() => setShowRejectForm(true)} disabled={actionLoading}
-                      className="flex-1 py-3 bg-white border border-stone-warm text-red-500 rounded-2xl font-black hover:bg-red-50 transition-all flex items-center justify-center gap-2">
+                      className="flex-1 py-3 bg-white border border-stone-warm text-red-500 rounded-2xl font-extrabold hover:bg-red-50 transition-all flex items-center justify-center gap-2">
                       <X className="h-5 w-5" /> Tolak
                     </button>
                   )}
                   <button onClick={() => handleApprove(selected.id)} disabled={actionLoading}
-                    className="flex-[2] py-3 bg-brand text-white rounded-2xl font-black shadow-lg shadow-brand/20 hover:bg-brand-dark transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+                    className="flex-[2] py-3 bg-brand text-white rounded-2xl font-extrabold shadow-lg shadow-brand/20 hover:bg-brand-dark transition-all flex items-center justify-center gap-2 disabled:opacity-50">
                     {actionLoading ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <><Check className="h-5 w-5" /> Setujui Jadi Seller</>}
                   </button>
                 </div>
@@ -256,7 +256,7 @@ export default function AdminSellerVerification() {
               {selected.status === 'approved' && !showRejectForm && (
                 <div className="p-6 border-t border-stone-warm flex gap-3">
                   <button onClick={() => setShowRejectForm(true)} disabled={actionLoading}
-                    className="w-full py-3 bg-white border border-stone-warm text-red-500 rounded-2xl font-black hover:bg-red-50 transition-all flex items-center justify-center gap-2">
+                    className="w-full py-3 bg-white border border-stone-warm text-red-500 rounded-2xl font-extrabold hover:bg-red-50 transition-all flex items-center justify-center gap-2">
                     <X className="h-5 w-5" /> Turunkan Status (Tolak)
                   </button>
                 </div>
@@ -264,9 +264,9 @@ export default function AdminSellerVerification() {
 
               {showRejectForm && (
                 <div className="p-6 border-t border-stone-warm flex gap-3">
-                  <button onClick={() => setShowRejectForm(false)} className="flex-1 py-3 bg-white border border-stone-warm rounded-2xl font-black text-ink-3 hover:bg-surface transition-all">Batal</button>
+                  <button onClick={() => setShowRejectForm(false)} className="flex-1 py-3 bg-white border border-stone-warm rounded-2xl font-extrabold text-ink-3 hover:bg-surface transition-all">Batal</button>
                   <button onClick={() => handleReject(selected.id)} disabled={actionLoading}
-                    className="flex-[2] py-3 bg-red-500 text-white rounded-2xl font-black hover:bg-red-600 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+                    className="flex-[2] py-3 bg-red-500 text-white rounded-2xl font-extrabold hover:bg-red-600 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
                     {actionLoading ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <><X className="h-5 w-5" /> Konfirmasi Tolak</>}
                   </button>
                 </div>
@@ -282,7 +282,7 @@ export default function AdminSellerVerification() {
             <motion.div initial={{ scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.96, opacity: 0 }}
               className="max-w-5xl w-full" onClick={e => e.stopPropagation()}>
               <div className="flex items-center justify-between mb-3">
-                <p className="text-white font-black text-sm uppercase tracking-widest">{zoom.label}</p>
+                <p className="text-white font-extrabold text-sm uppercase tracking-wide">{zoom.label}</p>
                 <div className="flex items-center gap-3">
                   <a href={zoom.url} target="_blank" rel="noreferrer"
                     className="text-white/80 hover:text-white text-xs font-bold flex items-center gap-1">

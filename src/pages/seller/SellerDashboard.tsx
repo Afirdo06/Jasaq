@@ -57,7 +57,34 @@ export default function SellerDashboard() {
   const incomeChart = data?.charts?.income_per_month;
 
   return (
-    <div className="flex bg-surface min-h-screen">
+    <div className="bg-surface min-h-screen">
+
+      {/* Navigasi mobile. Sidebar disembunyikan di bawah lg, dan sebelumnya
+          tidak ada penggantinya sama sekali sehingga seluruh menu Seller
+          (Kelola Jasa, Pesanan, Chat, Data Rekening, Riwayat Pencairan)
+          tidak dapat dijangkau dari ponsel maupun tablet. */}
+      <div className="lg:hidden sticky top-16 z-20 bg-white border-b border-stone-warm">
+        <div className="flex gap-2 overflow-x-auto px-4 py-2.5 no-scrollbar">
+          {sidebarItems.map((item) => (
+            <button
+              key={item.name}
+              onClick={() => {
+                if (item.to) window.location.href = item.to;
+                else setActiveTab(item.name as any);
+              }}
+              className={`flex items-center gap-2 px-3.5 min-h-11 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+                activeTab === item.name
+                  ? 'bg-ink text-white'
+                  : 'bg-surface-2 text-ink-2 border border-stone-warm'
+              }`}
+            >
+              {item.icon} {item.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex">
       <aside className="w-64 bg-white border-r border-stone-warm hidden lg:flex flex-col p-6 sticky top-16 h-[calc(100vh-64px)]">
         <div className="space-y-2">
           {sidebarItems.map((item) => (
@@ -81,7 +108,7 @@ export default function SellerDashboard() {
         </div>
 
         <div className="mt-auto p-4 bg-surface rounded-2xl border border-stone-warm">
-          <p className="text-[10px] font-black text-ink-4 uppercase tracking-widest mb-2">Seller</p>
+          <p className="text-[11px] font-extrabold text-ink-4 uppercase tracking-wide mb-2">Seller</p>
           <p className="text-xs font-bold text-ink-2 truncate">{user?.name}</p>
           <div className="flex items-center gap-2 text-xs font-bold text-success mt-1">
             <span className="w-2 h-2 bg-success rounded-full animate-pulse" /> Online
@@ -89,11 +116,11 @@ export default function SellerDashboard() {
         </div>
       </aside>
 
-      <main className="flex-1 p-8 overflow-y-auto">
+      <main className="flex-1 min-w-0 p-4 md:p-6 lg:p-8 overflow-y-auto">
         {activeTab === 'Dashboard' && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
             <header className="mb-8">
-              <h1 className="text-3xl font-heading font-black text-ink">Seller Dashboard</h1>
+              <h1 className="text-3xl font-heading font-extrabold text-ink">Seller Dashboard</h1>
               <p className="text-ink-3">Pantau performa jasa, pendapatan, rating, dan aktivitas terbaru.</p>
             </header>
 
@@ -102,32 +129,32 @@ export default function SellerDashboard() {
                 <div className="w-10 h-10 bg-stone-warm rounded-xl flex items-center justify-center mb-4">
                   <LayoutGrid className="h-5 w-5 text-ink" />
                 </div>
-                <p className="text-xs font-bold text-ink-4 uppercase tracking-widest mb-1">Total Jasa</p>
-                <p className="text-2xl font-black text-ink">{loading ? '...' : stats?.total_services ?? 0}</p>
+                <p className="text-xs font-bold text-ink-4 uppercase tracking-wide mb-1">Total Jasa</p>
+                <p className="text-2xl font-extrabold text-ink">{loading ? '...' : stats?.total_services ?? 0}</p>
               </div>
 
               <div className="bg-white p-6 rounded-3xl shadow-sm border border-stone-warm">
                 <div className="w-10 h-10 bg-stone-warm rounded-xl flex items-center justify-center mb-4">
                   <ShoppingCart className="h-5 w-5 text-ink" />
                 </div>
-                <p className="text-xs font-bold text-ink-4 uppercase tracking-widest mb-1">Pesanan Aktif</p>
-                <p className="text-2xl font-black text-ink">{loading ? '...' : stats?.active_orders ?? 0}</p>
+                <p className="text-xs font-bold text-ink-4 uppercase tracking-wide mb-1">Pesanan Aktif</p>
+                <p className="text-2xl font-extrabold text-ink">{loading ? '...' : stats?.active_orders ?? 0}</p>
               </div>
 
               <div className="bg-white p-6 rounded-3xl shadow-sm border border-stone-warm">
                 <div className="w-10 h-10 bg-stone-warm rounded-xl flex items-center justify-center mb-4">
                   <Activity className="h-5 w-5 text-ink" />
                 </div>
-                <p className="text-xs font-bold text-ink-4 uppercase tracking-widest mb-1">Pesanan Selesai</p>
-                <p className="text-2xl font-black text-ink">{loading ? '...' : stats?.finished_orders ?? 0}</p>
+                <p className="text-xs font-bold text-ink-4 uppercase tracking-wide mb-1">Pesanan Selesai</p>
+                <p className="text-2xl font-extrabold text-ink">{loading ? '...' : stats?.finished_orders ?? 0}</p>
               </div>
 
               <div className="bg-white p-6 rounded-3xl shadow-sm border border-stone-warm">
                 <div className="w-10 h-10 bg-stone-warm rounded-xl flex items-center justify-center mb-4">
                   <DollarSign className="h-5 w-5 text-ink" />
                 </div>
-                <p className="text-xs font-bold text-ink-4 uppercase tracking-widest mb-1">Pendapatan</p>
-                <p className="text-2xl font-black text-ink">
+                <p className="text-xs font-bold text-ink-4 uppercase tracking-wide mb-1">Pendapatan</p>
+                <p className="text-2xl font-extrabold text-ink">
                   {loading ? '...' : `Rp ${(stats?.income_total ?? 0).toLocaleString('id-ID')}`}
                 </p>
               </div>
@@ -136,16 +163,16 @@ export default function SellerDashboard() {
                 <div className="w-10 h-10 bg-stone-warm rounded-xl flex items-center justify-center mb-4">
                   <Star className="h-5 w-5 text-ink" />
                 </div>
-                <p className="text-xs font-bold text-ink-4 uppercase tracking-widest mb-1">Rating</p>
-                <p className="text-2xl font-black text-ink">{loading ? '...' : stats?.avg_rating ?? 0}</p>
+                <p className="text-xs font-bold text-ink-4 uppercase tracking-wide mb-1">Rating</p>
+                <p className="text-2xl font-extrabold text-ink">{loading ? '...' : stats?.avg_rating ?? 0}</p>
               </div>
 
               <div className="bg-white p-6 rounded-3xl shadow-sm border border-stone-warm">
                 <div className="w-10 h-10 bg-stone-warm rounded-xl flex items-center justify-center mb-4">
                   <Clock className="h-5 w-5 text-ink" />
                 </div>
-                <p className="text-xs font-bold text-ink-4 uppercase tracking-widest mb-1">Jumlah Ulasan</p>
-                <p className="text-2xl font-black text-ink">{loading ? '...' : stats?.total_reviews ?? 0}</p>
+                <p className="text-xs font-bold text-ink-4 uppercase tracking-wide mb-1">Jumlah Ulasan</p>
+                <p className="text-2xl font-extrabold text-ink">{loading ? '...' : stats?.total_reviews ?? 0}</p>
               </div>
             </div>
 
@@ -190,7 +217,7 @@ export default function SellerDashboard() {
             <div className="bg-white p-8 rounded-3xl shadow-sm border border-stone-warm">
               <div className="flex items-center justify-between gap-4 mb-5">
                 <h3 className="font-heading font-bold text-ink">Informasi Terkini</h3>
-                <Link to="/seller/messages" className="text-xs font-black text-brand uppercase tracking-widest">Lihat Semua</Link>
+                <Link to="/seller/messages" className="text-xs font-extrabold text-brand uppercase tracking-wide">Lihat Semua</Link>
               </div>
 
               {loading ? (
@@ -200,13 +227,13 @@ export default function SellerDashboard() {
                   {(data?.latest ?? []).map((it, idx) => (
                     <div key={idx} className="p-4 rounded-2xl border border-stone-warm hover:bg-surface/50 transition-colors flex items-start gap-4">
                       <div className="w-10 h-10 rounded-2xl bg-stone-warm flex items-center justify-center flex-shrink-0">
-                        <span className="text-[10px] font-black text-ink-2 uppercase tracking-widest">{it.type}</span>
+                        <span className="text-[11px] font-extrabold text-ink-2 uppercase tracking-wide">{it.type}</span>
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-ink truncate">{it.title}</p>
                         <p className="text-xs text-ink-3 mt-1">{it.message}</p>
                       </div>
-                      <div className="ml-auto text-[10px] font-bold text-ink-4">{it.created_at ? new Date(it.created_at).toLocaleString('id-ID') : ''}</div>
+                      <div className="ml-auto text-[11px] font-bold text-ink-4">{it.created_at ? new Date(it.created_at).toLocaleString('id-ID') : ''}</div>
                     </div>
                   ))}
                 </div>
@@ -224,9 +251,9 @@ export default function SellerDashboard() {
         {activeTab === 'Chat' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <div className="bg-white p-8 rounded-3xl shadow-sm border border-stone-warm">
-              <h3 className="font-heading font-black text-ink mb-2">Chat</h3>
+              <h3 className="font-heading font-extrabold text-ink mb-2">Chat</h3>
               <p className="text-ink-3 text-sm">Buka messenger chat dari sidebar untuk memilih percakapan.</p>
-              <Link to="/seller/messages/0" className="mt-4 inline-flex items-center px-6 py-3 bg-brand hover:bg-brand-dark text-white rounded-2xl font-black text-xs uppercase tracking-widest">
+              <Link to="/seller/messages/0" className="mt-4 inline-flex items-center px-6 py-3 bg-brand hover:bg-brand-dark text-white rounded-2xl font-extrabold text-xs uppercase tracking-wide">
                 Buka Chat
               </Link>
             </div>
@@ -235,6 +262,7 @@ export default function SellerDashboard() {
 
 
       </main>
+      </div>
     </div>
   );
 }

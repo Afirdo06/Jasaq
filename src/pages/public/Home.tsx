@@ -1,5 +1,10 @@
 import { motion } from 'motion/react';
-import { Search, ArrowRight, ShieldCheck, Clock, Star, TrendingUp, ChevronRight, CheckCircle } from 'lucide-react';
+import {
+  Search, ArrowRight, ShieldCheck, ChevronRight, CheckCircle,
+  Palette, Code2, Video, PenLine, Megaphone, Music, Cpu, Briefcase, Camera, Bot,
+  Shapes, LayoutGrid,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { categoryApi } from '../../api/category.api';
@@ -8,15 +13,21 @@ import { serviceService } from '../../services/service.service';
 
 const POPULAR_SEARCHES = ['Desain Logo', 'Landing Page', 'Edit Video', 'Translate Inggris', 'Toko Online'];
 
-const CATEGORY_ICONS: Record<string, string> = {
-  'desain-grafis': '✦',
-  'edit-video': '▶',
-  'pembuatan-website': '⬡',
-  'penulisan-konten': '✎',
-  'fotografi': '◎',
-  'marketing': '◈',
-  'animasi': '◉',
-  'musik': '♩',
+// Ikon kategori digambar sebagai SVG, bukan emoji. Kolom `icon` di basis data
+// masih menyimpan emoji dari data awal, tetapi emoji tidak dipakai sebagai ikon
+// antarmuka karena tampilannya berbeda-beda di tiap sistem operasi dan tidak
+// dapat diwarnai mengikuti tema. Kategori yang belum terpetakan memakai Shapes.
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  'desain-grafis': Palette,
+  'pengembangan-web': Code2,
+  'video-animasi': Video,
+  'penulisan-konten': PenLine,
+  'pemasaran-digital': Megaphone,
+  'musik-audio': Music,
+  'pemrograman-tech': Cpu,
+  'bisnis-konsultasi': Briefcase,
+  'foto-editing': Camera,
+  'ai-machine-learning': Bot,
 };
 
 const HOW_IT_WORKS = [
@@ -44,13 +55,6 @@ const HOW_IT_WORKS = [
     desc: 'Konfirmasi penyelesaian dan berikan ulasan jujurmu.',
     color: 'bg-purple-50 text-purple-700',
   },
-];
-
-const TRUST_MARKS = [
-  { value: '12.000+', label: 'Jasa tersedia' },
-  { value: '5.000+', label: 'Seller terverifikasi' },
-  { value: '45.000+', label: 'Transaksi selesai' },
-  { value: '4,9 ★', label: 'Rata-rata rating' },
 ];
 
 export default function Home() {
@@ -86,177 +90,78 @@ export default function Home() {
     <div className="overflow-x-hidden">
 
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-          SECTION 1 · HERO — Split layout
+          SECTION 1 · BANNER + PENCARIAN
+          Komponen P03 no. 3 (form pencarian) dan no. 4 (banner/hero)
+          pada Perancangan Antarmuka 3.2.4.3.
           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <section className="bg-surface-2 relative overflow-hidden">
-        {/* Subtle background texture — bukan blob berputar */}
-        <div className="absolute inset-0 bg-dots opacity-60 pointer-events-none" />
+      <section className="bg-surface-2 border-b border-stone-warm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 relative">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="relative overflow-hidden rounded-2xl bg-ink p-6 md:p-9"
+          >
+            <div className="absolute inset-0 bg-lines opacity-40 pointer-events-none" />
 
-            {/* ── Left: Copy ─────────────────────── */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="order-2 lg:order-1"
-            >
-              {/* Eyebrow */}
-              <div className="flex items-center gap-2 mb-6">
-                <div className="h-px w-8 bg-brand" />
-                <span className="eyebrow text-brand">Marketplace Jasa Digital</span>
+            <div className="relative flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-10">
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent mb-3">
+                  Marketplace Jasa Digital
+                </p>
+                <h1 className="font-heading font-extrabold text-white text-3xl md:text-4xl leading-tight mb-3">
+                  Bayar setelah kamu puas<span className="text-accent">.</span>
+                </h1>
+                <p className="text-sm md:text-[15px] text-white/60 leading-relaxed max-w-lg">
+                  Dana pembayaranmu ditahan sistem dan baru diteruskan ke seller setelah kamu
+                  menyetujui hasil pekerjaannya.
+                </p>
               </div>
 
-              <h1 className="text-display text-ink mb-5">
-                Temukan Expert<br />
-                <span className="text-brand">yang Tepat,</span><br />
-                <span className="text-ink-2 font-normal" style={{ fontSize: '0.6em', letterSpacing: '-0.01em' }}>
-                  bukan sekadar pekerja.
-                </span>
-              </h1>
-
-              <p className="text-base text-ink-3 leading-relaxed mb-8 max-w-md font-normal">
-                Ribuan kreator Indonesia terverifikasi siap mengerjakan jasa desain, video, website, dan lainnya — dengan sistem pembayaran escrow yang aman.
-              </p>
-
-              {/* Search Bar */}
-              <div className="flex flex-col sm:flex-row gap-2 mb-5 max-w-lg">
-                <div className="relative flex-1">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-4 pointer-events-none" />
-                  <input
-                    type="text"
-                    id="hero-search"
-                    placeholder="Desain logo, edit video, website..."
-                    className="w-full pl-11 pr-4 py-3.5 bg-white border border-stone-warm rounded-xl text-sm font-medium text-ink placeholder:text-ink-4 outline-none focus:border-brand/50 focus:ring-2 focus:ring-brand/15 transition-all shadow-sm"
-                    value={searchQuery}
-                    onChange={e => setSearchQuery(e.target.value)}
-                    onKeyDown={e => e.key === 'Enter' && handleSearch()}
-                  />
+              <div className="flex flex-col gap-2.5 lg:w-64 shrink-0">
+                <div className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.07] px-3.5 py-2.5">
+                  <ShieldCheck className="h-4 w-4 text-accent shrink-0" />
+                  <span className="text-xs font-medium text-white/85">Dana ditahan sistem</span>
                 </div>
-                <button
-                  onClick={handleSearch}
-                  className="btn-primary px-6 py-3.5 text-sm shrink-0"
-                >
-                  Cari Sekarang
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-
-              {/* Popular tags */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-ink-4 font-medium">Populer:</span>
-                {POPULAR_SEARCHES.map(tag => (
-                  <button
-                    key={tag}
-                    onClick={() => navigate(`/services?search=${encodeURIComponent(tag)}`)}
-                    className="text-xs text-ink-2 font-medium border border-stone-warm px-3 py-1.5 rounded-full hover:border-brand hover:text-brand hover:bg-brand-light transition-all duration-200"
-                  >
-                    {tag}
-                  </button>
-                ))}
-              </div>
-
-              {/* Trust marks — deret kecil di bawah */}
-              <div className="mt-10 pt-8 border-t border-stone-warm grid grid-cols-2 sm:grid-cols-4 gap-4">
-                {TRUST_MARKS.map(m => (
-                  <div key={m.label}>
-                    <p className="text-lg font-heading font-extrabold text-ink">{m.value}</p>
-                    <p className="text-xs text-ink-4 mt-0.5">{m.label}</p>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* ── Right: Visual mosaic ─────────────── */}
-            <motion.div
-              initial={{ opacity: 0, x: 32 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-              className="order-1 lg:order-2 relative"
-            >
-              {/* Mosaic grid — lebih editorial dari gambar satu besar */}
-              <div className="grid grid-cols-3 grid-rows-3 gap-3 h-[420px] lg:h-[480px]">
-                {/* Block 1 — tall left */}
-                <div className="col-span-1 row-span-2 rounded-2xl overflow-hidden bg-stone-warm relative">
-                  <div className="absolute inset-0 bg-gradient-to-b from-brand/80 to-brand-dark flex flex-col items-center justify-center text-white p-4">
-                    <Star className="h-8 w-8 mb-3 fill-amber-300 text-amber-300" />
-                    <p className="text-2xl font-heading font-extrabold">4.9</p>
-                    <p className="text-[11px] font-medium opacity-80 text-center mt-1">Rating kepuasan</p>
-                  </div>
-                </div>
-
-                {/* Block 2 — top middle+right */}
-                <div className="col-span-2 rounded-2xl overflow-hidden bg-ink">
-                  <div className="h-full flex items-center justify-center p-5">
-                    <div className="space-y-2 w-full">
-                      <div className="h-2 w-3/4 bg-white/10 rounded-full" />
-                      <div className="h-2 w-1/2 bg-white/10 rounded-full" />
-                      <div className="mt-4 flex gap-2">
-                        <div className="h-8 w-8 rounded-full bg-brand/70 flex items-center justify-center text-white text-xs font-bold">A</div>
-                        <div className="h-8 w-8 rounded-full bg-accent/70 flex items-center justify-center text-white text-xs font-bold">B</div>
-                        <div className="h-8 w-8 rounded-full bg-success/70 flex items-center justify-center text-white text-xs font-bold">C</div>
-                        <div className="h-8 flex-1 bg-white/5 rounded-full flex items-center px-3">
-                          <span className="text-[11px] text-white/40 font-medium">+5.000 seller aktif</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Block 3 — mid center */}
-                <div className="col-span-1 rounded-2xl bg-accent-light flex items-center justify-center p-4">
-                  <div className="text-center">
-                    <TrendingUp className="h-6 w-6 text-accent-dark mx-auto mb-2" />
-                    <p className="text-sm font-heading font-extrabold text-ink">45K+</p>
-                    <p className="text-[10px] text-ink-3 font-medium">Transaksi</p>
-                  </div>
-                </div>
-
-                {/* Block 4 — mid right */}
-                <div className="col-span-1 rounded-2xl bg-brand flex items-center justify-center p-4">
-                  <div className="text-center">
-                    <ShieldCheck className="h-6 w-6 text-white mx-auto mb-2" />
-                    <p className="text-xs font-bold text-white/90">Escrow Aman</p>
-                  </div>
-                </div>
-
-                {/* Block 5 — bottom left+center */}
-                <div className="col-span-2 rounded-2xl bg-white border border-stone-warm p-4 flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-brand-light flex items-center justify-center shrink-0">
-                    <CheckCircle className="h-5 w-5 text-brand" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-ink">Pembayaran Terverifikasi</p>
-                    <p className="text-xs text-ink-4">Midtrans · escrow terjamin</p>
-                  </div>
-                </div>
-
-                {/* Block 6 — bottom right */}
-                <div className="col-span-1 rounded-2xl bg-success/10 flex items-center justify-center p-4">
-                  <div className="text-center">
-                    <Clock className="h-5 w-5 text-success mx-auto mb-1" />
-                    <p className="text-xs font-bold text-success">On-time</p>
-                    <p className="text-[10px] text-success">98%</p>
-                  </div>
+                <div className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.07] px-3.5 py-2.5">
+                  <CheckCircle className="h-4 w-4 text-accent shrink-0" />
+                  <span className="text-xs font-medium text-white/85">Seller diperiksa admin</span>
                 </div>
               </div>
+            </div>
+          </motion.div>
 
-              {/* Floating badge — tidak floating dengan animasi berputar */}
-              <div className="absolute -bottom-4 -left-4 bg-white rounded-2xl shadow-[var(--shadow-hover)] border border-stone-warm px-4 py-3 flex items-center gap-3 hidden lg:flex">
-                <div className="flex -space-x-2">
-                  {['A','B','C'].map(l => (
-                    <div key={l} className="h-7 w-7 rounded-full bg-brand/20 border-2 border-white flex items-center justify-center text-[10px] font-bold text-brand">
-                      {l}
-                    </div>
-                  ))}
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-ink">Baru bergabung</p>
-                  <p className="text-[11px] text-ink-4">3 seller hari ini</p>
-                </div>
-              </div>
-            </motion.div>
+          <div className="mt-6 flex flex-col sm:flex-row gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-4 pointer-events-none" />
+              <input
+                type="text"
+                id="hero-search"
+                placeholder="Cari jasa yang kamu butuhkan..."
+                className="w-full pl-11 pr-4 py-3.5 bg-white border border-stone-warm rounded-xl text-sm font-medium text-ink placeholder:text-ink-4 outline-none focus:border-brand/50 focus:ring-2 focus:ring-brand/15 transition-all"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && handleSearch()}
+              />
+            </div>
+            <button onClick={handleSearch} className="btn-primary px-6 py-3.5 text-sm shrink-0">
+              Cari Sekarang
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="text-xs text-ink-4 font-medium">Sering dicari:</span>
+            {POPULAR_SEARCHES.map(tag => (
+              <button
+                key={tag}
+                onClick={() => navigate(`/services?search=${encodeURIComponent(tag)}`)}
+                className="text-xs text-ink-2 font-medium border border-stone-warm bg-white px-3 py-1.5 rounded-full hover:border-brand hover:text-brand hover:bg-brand-light transition-all duration-200"
+              >
+                {tag}
+              </button>
+            ))}
           </div>
         </div>
       </section>
@@ -286,24 +191,25 @@ export default function Home() {
               onClick={() => navigate('/services')}
               className="flex-none md:flex-auto flex flex-col items-center gap-2.5 p-4 md:p-5 rounded-2xl border-2 border-brand bg-brand-light text-brand group transition-all duration-200 hover:bg-brand hover:text-white min-w-[100px] md:min-w-0"
             >
-              <span className="text-2xl">⊕</span>
+              <LayoutGrid className="h-5 w-5" />
               <span className="text-xs font-semibold text-center leading-tight whitespace-nowrap">Semua Jasa</span>
             </button>
 
-            {categories.slice(0, 11).map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => navigate(`/services?category=${cat.slug}`)}
-                className="flex-none md:flex-auto flex flex-col items-center gap-2.5 p-4 md:p-5 rounded-2xl border border-stone-warm bg-white group transition-all duration-200 hover:border-brand/40 hover:bg-brand-light hover:shadow-sm min-w-[100px] md:min-w-0"
-              >
-                <span className="text-2xl group-hover:scale-110 transition-transform duration-200">
-                  {cat.icon || CATEGORY_ICONS[cat.slug] || '◆'}
-                </span>
-                <span className="text-xs font-semibold text-ink-2 group-hover:text-brand text-center leading-tight">
-                  {cat.name}
-                </span>
-              </button>
-            ))}
+            {categories.slice(0, 11).map((cat) => {
+              const Icon = CATEGORY_ICONS[cat.slug] ?? Shapes;
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => navigate(`/services?category=${cat.slug}`)}
+                  className="flex-none md:flex-auto flex flex-col items-center gap-2.5 p-4 md:p-5 rounded-2xl border border-stone-warm bg-white group transition-all duration-200 hover:border-brand/40 hover:bg-brand-light hover:shadow-sm min-w-[100px] md:min-w-0"
+                >
+                  <Icon className="h-5 w-5 text-brand group-hover:scale-110 transition-transform duration-200" />
+                  <span className="text-xs font-semibold text-ink-2 group-hover:text-brand text-center leading-tight">
+                    {cat.name}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -315,10 +221,8 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-end justify-between mb-10">
             <div>
-              <p className="eyebrow mb-2 flex items-center gap-2">
-                <TrendingUp className="h-3 w-3 text-brand" /> Trending minggu ini
-              </p>
-              <h2 className="text-headline text-ink">Jasa Paling Diminati</h2>
+              <p className="eyebrow mb-2">Katalog</p>
+              <h2 className="text-headline text-ink">Jasa Terbaru</h2>
             </div>
             <Link
               to="/services"
@@ -448,21 +352,27 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right: Stats grid — editorial, bukan gambar random */}
-            <div className="grid grid-cols-2 gap-3">
+            {/* Right: langkah menjadi Seller.
+                Sebelumnya bagian ini berisi statistik (pendapatan rata-rata,
+                jumlah seller, persentase repeat order) yang tidak pernah
+                dihitung dari basis data mana pun, sehingga diganti dengan
+                tahapan yang memang dijalankan sistem. */}
+            <div className="flex flex-col gap-3">
               {[
-                { label: 'Total pendapatan seller', value: 'Rp 2,8M', sub: 'rata-rata per seller/bulan', color: 'bg-brand' },
-                { label: 'Seller aktif', value: '5.000+', sub: 'bergabung sejak 2023', color: 'bg-white/5' },
-                { label: 'Seller repeat order', value: '87%', sub: 'buyer kembali memesan', color: 'bg-white/5' },
-                { label: 'Waktu review jasa', value: '<48 jam', sub: 'moderasi cepat oleh tim', color: 'bg-accent' },
-              ].map((s, i) => (
+                { n: '01', title: 'Ajukan verifikasi identitas', desc: 'Unggah KTP, foto diri bersama KTP, dan buku tabungan.' },
+                { n: '02', title: 'Tunggu persetujuan Admin', desc: 'Admin memeriksa kesesuaian dokumen dengan data yang diisi.' },
+                { n: '03', title: 'Pasang jasa pertamamu', desc: 'Jasa tayang di katalog setelah lolos moderasi Admin.' },
+                { n: '04', title: 'Dana cair setelah selesai', desc: 'Buyer mengonfirmasi hasil, lalu Admin memproses pencairan.' },
+              ].map((s) => (
                 <div
-                  key={i}
-                  className={`p-5 rounded-2xl ${s.color} ${s.color === 'bg-brand' || s.color === 'bg-accent' ? 'text-white' : 'text-white border border-white/10'}`}
+                  key={s.n}
+                  className="flex items-start gap-4 p-4 rounded-2xl bg-white/5 border border-white/10"
                 >
-                  <p className={`text-2xl font-heading font-extrabold mb-1 ${s.color === 'bg-white/5' ? 'text-white' : ''}`}>{s.value}</p>
-                  <p className={`text-xs font-medium mb-0.5 ${s.color === 'bg-white/5' ? 'text-white/80' : 'text-white/80'}`}>{s.label}</p>
-                  <p className={`text-[11px] ${s.color === 'bg-white/5' ? 'text-white/40' : 'text-white/60'}`}>{s.sub}</p>
+                  <span className="font-heading font-extrabold text-sm text-accent shrink-0 pt-0.5">{s.n}</span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-white mb-0.5">{s.title}</p>
+                    <p className="text-xs text-white/50 leading-relaxed">{s.desc}</p>
+                  </div>
                 </div>
               ))}
             </div>

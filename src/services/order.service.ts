@@ -68,12 +68,6 @@ export const orderService = {
     return mapOrder(order);
   },
 
-  calculateTotals(price: number): { platformFee: number; total: number } {
-    const platformFee = price * 0.05;
-    const total = price + platformFee;
-    return { platformFee, total };
-  },
-
   async placeOrder(service: Service, notes: string): Promise<LegacyOrder> {
     if (!notes.trim()) {
       throw new Error('Mohon tuliskan kebutuhan Anda.');

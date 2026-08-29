@@ -28,5 +28,9 @@ export interface Service {
   ratingAvg: number;
   createdAt: string;
   seller?: Partial<User>;
+  category?: Partial<Category>;
+  // Field mentah dari API yang belum dipetakan ke camelCase oleh sebagian pemanggil.
+  delivery_days?: number;
+  revision_limit?: number;
 }
 

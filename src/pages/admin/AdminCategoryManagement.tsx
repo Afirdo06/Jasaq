@@ -145,7 +145,7 @@ export default function AdminCategoryManagement() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-heading font-black text-ink mb-1">Kategori Jasa</h1>
+          <h1 className="text-3xl font-heading font-extrabold text-ink mb-1">Kategori Jasa</h1>
           <p className="text-ink-3">Kelola kategori jasa: tambah, edit, nonaktifkan/hapus dari dashboard admin.</p>
         </div>
 
@@ -164,7 +164,7 @@ export default function AdminCategoryManagement() {
 
           <button
             onClick={openCreate}
-            className="px-4 py-3 bg-brand hover:bg-brand-dark text-white rounded-2xl font-black text-xs uppercase tracking-wider shadow-lg shadow-brand/10 active:scale-95 transition-all flex items-center justify-center gap-2"
+            className="px-4 py-3 bg-brand hover:bg-brand-dark text-white rounded-2xl font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-brand/10 active:scale-95 transition-all flex items-center justify-center gap-2"
           >
             <Plus className="h-4 w-4" />
             Tambah Kategori
@@ -191,11 +191,11 @@ export default function AdminCategoryManagement() {
       ) : (
         <div className="bg-white rounded-[2rem] shadow-sm border border-stone-warm overflow-hidden">
           <div className="flex items-center justify-between px-6 py-4 border-b border-stone-warm">
-            <p className="text-xs font-black text-ink-4 uppercase tracking-widest">
+            <p className="text-xs font-extrabold text-ink-4 uppercase tracking-wide">
               Total: {filtered.length}
             </p>
             <button
-              className="text-xs font-black text-brand/80 hover:text-brand flex items-center gap-2"
+              className="text-xs font-extrabold text-brand/80 hover:text-brand flex items-center gap-2"
               onClick={fetchAll}
             >
               <RefreshCcw className="h-4 w-4" />
@@ -207,11 +207,11 @@ export default function AdminCategoryManagement() {
             <table className="w-full text-left border-collapse">
               <thead className="bg-surface border-b border-stone-warm">
                 <tr>
-                  <th className="px-6 py-4 text-[10px] font-black text-ink-4 uppercase tracking-widest">Nama</th>
-                  <th className="px-6 py-4 text-[10px] font-black text-ink-4 uppercase tracking-widest">Slug</th>
-                  <th className="px-6 py-4 text-[10px] font-black text-ink-4 uppercase tracking-widest">Deskripsi</th>
-                  <th className="px-6 py-4 text-[10px] font-black text-ink-4 uppercase tracking-widest">Status</th>
-                  <th className="px-6 py-4 text-[10px] font-black text-ink-4 uppercase tracking-widest text-right">Aksi</th>
+                  <th className="px-6 py-4 text-[11px] font-extrabold text-ink-4 uppercase tracking-wide">Nama</th>
+                  <th className="px-6 py-4 text-[11px] font-extrabold text-ink-4 uppercase tracking-wide">Slug</th>
+                  <th className="px-6 py-4 text-[11px] font-extrabold text-ink-4 uppercase tracking-wide">Deskripsi</th>
+                  <th className="px-6 py-4 text-[11px] font-extrabold text-ink-4 uppercase tracking-wide">Status</th>
+                  <th className="px-6 py-4 text-[11px] font-extrabold text-ink-4 uppercase tracking-wide text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface text-sm">
@@ -231,7 +231,7 @@ export default function AdminCategoryManagement() {
                     </td>
                     <td className="px-6 py-5">
                       <span
-                        className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider border ${
+                        className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold uppercase tracking-wider border ${
                           c.status === 'active'
                             ? 'bg-success/15 text-success border-success/30'
                             : 'bg-amber-100 text-amber-800 border-amber-200'
@@ -284,7 +284,7 @@ export default function AdminCategoryManagement() {
               initial={{ scale: 0.98, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.98, opacity: 0 }}
-              className="bg-white rounded-[2.5rem] w-full max-w-2xl shadow-2xl overflow-hidden"
+              className="bg-white rounded-2xl w-full max-w-2xl shadow-[var(--shadow-strong)] overflow-hidden"
             >
               <div className="p-6 border-b border-stone-warm flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -292,7 +292,7 @@ export default function AdminCategoryManagement() {
                     <LayoutGrid className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="font-heading font-black text-ink text-xl">
+                    <h3 className="font-heading font-extrabold text-ink text-xl">
                       {formMode === 'create' ? 'Tambah Kategori' : 'Edit Kategori'}
                     </h3>
                     <p className="text-xs text-ink-4">
@@ -310,7 +310,7 @@ export default function AdminCategoryManagement() {
 
               <div className="p-6 space-y-5">
                 <div className="space-y-2">
-                  <label className="text-xs font-black text-ink-3 uppercase tracking-widest">Nama</label>
+                  <label className="text-xs font-extrabold text-ink-3 uppercase tracking-wide">Nama</label>
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -320,7 +320,7 @@ export default function AdminCategoryManagement() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-black text-ink-3 uppercase tracking-widest">Deskripsi</label>
+                  <label className="text-xs font-extrabold text-ink-3 uppercase tracking-wide">Deskripsi</label>
                   <textarea
                     rows={3}
                     value={description}
@@ -331,7 +331,7 @@ export default function AdminCategoryManagement() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-black text-ink-3 uppercase tracking-widest">Icon (opsional)</label>
+                  <label className="text-xs font-extrabold text-ink-3 uppercase tracking-wide">Icon (opsional)</label>
                   <input
                     value={icon}
                     onChange={(e) => setIcon(e.target.value)}
@@ -342,7 +342,7 @@ export default function AdminCategoryManagement() {
 
                 {formMode === 'edit' && (
                   <div className="space-y-2">
-                    <label className="text-xs font-black text-ink-3 uppercase tracking-widest">Status</label>
+                    <label className="text-xs font-extrabold text-ink-3 uppercase tracking-wide">Status</label>
                     <select
                       value={status}
                       onChange={(e) => setStatus(e.target.value as any)}
@@ -361,13 +361,13 @@ export default function AdminCategoryManagement() {
               <div className="p-6 border-t border-stone-warm flex gap-3">
                 <button
                   onClick={closeForm}
-                  className="flex-1 py-3 bg-white border border-stone-warm rounded-2xl font-black text-ink-3 hover:bg-surface transition-all"
+                  className="flex-1 py-3 bg-white border border-stone-warm rounded-2xl font-extrabold text-ink-3 hover:bg-surface transition-all"
                 >
                   Batal
                 </button>
                 <button
                   onClick={handleSubmit}
-                  className="flex-[2] py-3 bg-brand text-white rounded-2xl font-black shadow-lg shadow-brand/20 hover:bg-brand-dark transition-all flex items-center justify-center gap-2"
+                  className="flex-[2] py-3 bg-brand text-white rounded-2xl font-extrabold shadow-lg shadow-brand/20 hover:bg-brand-dark transition-all flex items-center justify-center gap-2"
                 >
                   {formMode === 'create' ? 'Simpan' : 'Update'}
                 </button>

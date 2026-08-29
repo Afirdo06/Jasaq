@@ -148,9 +148,9 @@ export default function BecomeSeller() {
           <div className="w-20 h-20 bg-success/10 rounded-full flex items-center justify-center mx-auto">
             <ShieldCheck className="h-10 w-10 text-success" />
           </div>
-          <h2 className="text-3xl font-heading font-black text-ink">Sudah Terverifikasi</h2>
+          <h2 className="text-3xl font-heading font-extrabold text-ink">Sudah Terverifikasi</h2>
           <p className="text-ink-3">Selamat, akun seller telah terverifikasi. Silakan login ulang jika role belum berubah.</p>
-          <button onClick={() => navigate('/seller/dashboard')} className="w-full bg-brand text-white py-4 rounded-2xl font-black">
+          <button onClick={() => navigate('/seller/dashboard')} className="w-full bg-brand text-white py-4 rounded-2xl font-extrabold">
             Buka Dashboard Seller
           </button>
         </div>
@@ -166,15 +166,15 @@ export default function BecomeSeller() {
           <div className="w-20 h-20 bg-amber-50 rounded-full flex items-center justify-center mx-auto">
             <Clock className="h-10 w-10 text-amber-500" />
           </div>
-          <h2 className="text-3xl font-heading font-black text-ink">Sedang Ditinjau</h2>
+          <h2 className="text-3xl font-heading font-extrabold text-ink">Sedang Ditinjau</h2>
           <p className="text-ink-3 font-medium leading-relaxed">
             Data seller sedang dalam proses peninjauan admin. Kami akan memberi notifikasi dalam 1×24 jam.
           </p>
           <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-left">
-            <p className="text-xs font-bold text-amber-700 uppercase tracking-widest mb-1">Status Permohonan</p>
-            <p className="text-amber-800 font-black">⏳ Menunggu Persetujuan Admin</p>
+            <p className="text-xs font-bold text-amber-700 uppercase tracking-wide mb-1">Status Permohonan</p>
+            <p className="text-amber-800 font-extrabold">⏳ Menunggu Persetujuan Admin</p>
           </div>
-          <button onClick={() => navigate('/buyer/dashboard')} className="w-full bg-ink text-white py-4 rounded-2xl font-black">
+          <button onClick={() => navigate('/buyer/dashboard')} className="w-full bg-ink text-white py-4 rounded-2xl font-extrabold">
             Kembali ke Dashboard
           </button>
         </div>
@@ -196,13 +196,13 @@ export default function BecomeSeller() {
           <div className="w-24 h-24 bg-brand/10 rounded-full flex items-center justify-center mx-auto shadow-xl shadow-brand/5 border border-brand/20">
             <ShieldCheck className="h-12 w-12 text-brand" />
           </div>
-          <h2 className="text-3xl font-heading font-black text-ink">Pendaftaran Terkirim!</h2>
+          <h2 className="text-3xl font-heading font-extrabold text-ink">Pendaftaran Terkirim!</h2>
           <p className="text-ink-3 font-medium leading-relaxed">
             Data Anda sedang dalam proses peninjauan oleh tim admin JASAQ. Kami akan memverifikasi dokumen Anda dalam waktu maksimal 1×24 jam.
           </p>
           <button
             onClick={() => navigate('/buyer/dashboard')}
-            className="w-full bg-brand text-white py-4 rounded-2xl font-black shadow-lg shadow-brand/20 hover:bg-brand-dark transition-all"
+            className="w-full bg-brand text-white py-4 rounded-2xl font-extrabold shadow-lg shadow-brand/20 hover:bg-brand-dark transition-all"
           >
             Kembali ke Dashboard
           </button>
@@ -213,7 +213,7 @@ export default function BecomeSeller() {
 
   const FileUpload = ({ label, icon, field }: { label: string; icon: React.ReactNode; field: 'identity_document' | 'selfie_with_id' | 'bank_passbook' }) => (
     <div className="space-y-3">
-      <label className="text-sm font-black text-ink uppercase tracking-widest flex items-center gap-2">
+      <label className="text-sm font-extrabold text-ink uppercase tracking-wide flex items-center gap-2">
         {icon} {label}
       </label>
       <div className="relative group overflow-hidden">
@@ -242,7 +242,7 @@ export default function BecomeSeller() {
             <>
               <Upload className="h-8 w-8 text-ink-4 mb-2 group-hover:text-brand" />
               <p className="text-xs font-bold text-ink-4 group-hover:text-brand">Upload File</p>
-              <p className="text-[10px] text-ink-4">JPG, PNG, PDF · Maks 5MB</p>
+              <p className="text-[11px] text-ink-4">JPG, PNG, PDF · Maks 5MB</p>
             </>
           )}
         </label>
@@ -260,7 +260,7 @@ export default function BecomeSeller() {
         </Link>
         <div className="space-y-10 relative z-10">
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
-            <h1 className="text-5xl font-heading font-black leading-tight mb-6">
+            <h1 className="text-5xl font-heading font-extrabold leading-tight mb-6">
               Verifikasi Identitas<br />
               <span className="text-black/20">Keamanan Utama JASAQ.</span>
             </h1>
@@ -277,7 +277,7 @@ export default function BecomeSeller() {
               <div key={i} className="flex gap-4">
                 <div className="p-3 bg-white/10 rounded-2xl h-fit">{f.icon}</div>
                 <div>
-                  <h4 className="font-heading font-black text-white">{f.title}</h4>
+                  <h4 className="font-heading font-extrabold text-white">{f.title}</h4>
                   <p className="text-sm text-white/60">{f.desc}</p>
                 </div>
               </div>
@@ -296,7 +296,7 @@ export default function BecomeSeller() {
       <div className="w-full lg:w-[60%] p-8 md:p-20 flex justify-center overflow-y-auto">
         <div className="max-w-xl w-full">
           <header className="mb-12 text-center lg:text-left">
-            <h2 className="text-4xl font-heading font-black text-ink mb-2 tracking-tight">
+            <h2 className="text-4xl font-heading font-extrabold text-ink mb-2 tracking-tight">
               {isRejected ? 'Ajukan Ulang Permohonan' : 'Daftar Menjadi Seller'}
             </h2>
             <p className="text-ink-3 font-medium">Lengkapi data diri dan dokumen di bawah ini.</p>
@@ -307,7 +307,7 @@ export default function BecomeSeller() {
             <div className="mb-8 p-5 bg-red-50 border border-red-200 rounded-2xl flex gap-3">
               <XCircle className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-black text-red-700 mb-1">Permohonan Sebelumnya Ditolak</p>
+                <p className="text-sm font-extrabold text-red-700 mb-1">Permohonan Sebelumnya Ditolak</p>
                 <p className="text-xs text-red-600 font-medium leading-relaxed">{existing.rejection_reason}</p>
               </div>
             </div>
@@ -325,7 +325,7 @@ export default function BecomeSeller() {
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-3">
-                  <label className="text-sm font-black text-ink uppercase tracking-widest flex items-center gap-2">
+                  <label className="text-sm font-extrabold text-ink uppercase tracking-wide flex items-center gap-2">
                     <User className="h-4 w-4 text-brand" /> Nama Lengkap
                   </label>
                   <input
@@ -338,7 +338,7 @@ export default function BecomeSeller() {
                   />
                 </div>
                 <div className="space-y-3">
-                  <label className="text-sm font-black text-ink uppercase tracking-widest">
+                  <label className="text-sm font-extrabold text-ink uppercase tracking-wide">
                     No. Telepon
                   </label>
                   <input
@@ -353,7 +353,7 @@ export default function BecomeSeller() {
               </div>
 
               <div className="space-y-3">
-                <label className="text-sm font-black text-ink uppercase tracking-widest">
+                <label className="text-sm font-extrabold text-ink uppercase tracking-wide">
                   NIK (Nomor KTP)
                 </label>
                 <input
@@ -368,7 +368,7 @@ export default function BecomeSeller() {
               </div>
 
               <div className="space-y-3">
-                <label className="text-sm font-black text-ink uppercase tracking-widest">
+                <label className="text-sm font-extrabold text-ink uppercase tracking-wide">
                   Alamat Lengkap
                 </label>
                 <textarea
@@ -383,7 +383,7 @@ export default function BecomeSeller() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-3">
-                  <label className="text-sm font-black text-ink uppercase tracking-widest">
+                  <label className="text-sm font-extrabold text-ink uppercase tracking-wide">
                     Nama Bank / E-Wallet
                   </label>
                   <input
@@ -396,7 +396,7 @@ export default function BecomeSeller() {
                   />
                 </div>
                 <div className="space-y-3">
-                  <label className="text-sm font-black text-ink uppercase tracking-widest">
+                  <label className="text-sm font-extrabold text-ink uppercase tracking-wide">
                     Nomor Rekening / HP
                   </label>
                   <input
@@ -414,7 +414,7 @@ export default function BecomeSeller() {
 
             {/* Document Uploads */}
             <div className="space-y-6">
-              <h3 className="text-sm font-black text-ink uppercase tracking-widest flex items-center gap-2">
+              <h3 className="text-sm font-extrabold text-ink uppercase tracking-wide flex items-center gap-2">
                 <FileText className="h-4 w-4 text-brand" /> Dokumen Identitas
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -426,7 +426,7 @@ export default function BecomeSeller() {
 
             {/* Agreement */}
             <div className="p-6 bg-brand/5 border border-brand/10 rounded-3xl space-y-4">
-              <div className="flex items-center gap-2 text-brand font-black text-xs uppercase tracking-tighter">
+              <div className="flex items-center gap-2 text-brand font-extrabold text-xs uppercase tracking-tighter">
                 <ShieldCheck className="h-5 w-5" /> Konfirmasi Kebenaran Data
               </div>
               <div className="flex items-start gap-3">
@@ -441,14 +441,14 @@ export default function BecomeSeller() {
               <button
                 type="button"
                 onClick={() => navigate('/buyer/dashboard')}
-                className="flex-1 bg-white border border-stone-warm text-ink-3 py-5 rounded-[2rem] font-black hover:bg-surface transition-all"
+                className="flex-1 bg-white border border-stone-warm text-ink-3 py-5 rounded-[2rem] font-extrabold hover:bg-surface transition-all"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-[2] bg-brand hover:bg-brand-dark text-white py-5 rounded-[2rem] font-black text-xl shadow-2xl shadow-brand/20 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-3"
+                className="flex-[2] bg-brand hover:bg-brand-dark text-white py-5 rounded-[2rem] font-extrabold text-xl shadow-[var(--shadow-strong)] shadow-brand/20 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-3"
               >
                 {loading ? (
                   <>

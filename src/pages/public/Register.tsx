@@ -1,6 +1,6 @@
 import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, User, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight, Eye, EyeOff, ShoppingBag, Store } from 'lucide-react';
 import { useApp } from '../../App';
 import { toast } from '../../components/ui/Toast';
 
@@ -10,6 +10,7 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [intent, setIntent] = useState<'buyer' | 'seller'>('buyer');
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -32,11 +33,18 @@ export default function Register() {
         return;
       }
 
-      const user = await register({ name, username, email, password, password_confirmation: passwordConfirmation });
+      await register({ name, username, email, password, password_confirmation: passwordConfirmation, role: intent });
       setLoading(false);
-      toast.success('Registrasi akun berhasil dilakukan.');
-      if (user) navigate('/buyer/dashboard');
-      else navigate('/login');
+      toast.success('Registrasi berhasil. Masukkan kode yang dikirim ke email kamu.');
+
+      // Registration never auto-logs-in (no session is created) and now always requires
+      // OTP entry first. Stash the seller intent so Login.tsx can pick it up and redirect
+      // into the verification form right after the user actually signs in post-OTP.
+      if (intent === 'seller') {
+        sessionStorage.setItem('jasaq_post_login_intent', 'become-seller');
+      }
+
+      navigate('/verify-otp', { state: { email } });
     } catch (err: any) {
       setLoading(false);
       const msg = err?.message || err?.errors?.email?.[0] || 'Registrasi gagal. Silakan periksa kembali data yang diinputkan.';
@@ -74,13 +82,14 @@ export default function Register() {
             </p>
           </div>
 
-          {/* Mini stats */}
+          {/* Yang kamu dapat — semuanya perilaku sistem yang benar-benar berjalan,
+              bukan angka pemasaran. */}
           <div className="grid grid-cols-2 gap-3">
             {[
-              { value: '5.000+', label: 'Seller aktif' },
-              { value: '12.000+', label: 'Pilihan jasa' },
-              { value: '4,9★', label: 'Rating platform' },
-              { value: 'Gratis', label: 'Biaya pendaftaran' },
+              { value: 'Gratis', label: 'Tanpa biaya pendaftaran' },
+              { value: 'Escrow', label: 'Dana ditahan sampai kamu konfirmasi' },
+              { value: 'Verifikasi', label: 'Email dicek saat mendaftar' },
+              { value: 'Ulasan', label: 'Rating dari pesanan yang selesai' },
             ].map(s => (
               <div key={s.label} className="p-4 bg-white rounded-2xl border border-stone-warm">
                 <p className="text-lg font-heading font-extrabold text-ink">{s.value}</p>
@@ -223,11 +232,40 @@ export default function Register() {
               </div>
             </div>
 
+            {/* Role intent */}
+            <div className="space-y-1.5">
+              <label className="text-sm font-semibold text-ink">Daftar sebagai</label>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setIntent('buyer')}
+                  className={`flex items-center gap-2 justify-center rounded-xl border py-2.5 text-sm font-semibold transition-colors ${
+                    intent === 'buyer' ? 'border-brand bg-brand-light text-brand' : 'border-stone-warm text-ink-3 hover:border-ink-4'
+                  }`}
+                >
+                  <ShoppingBag className="h-4 w-4" /> Buyer
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIntent('seller')}
+                  className={`flex items-center gap-2 justify-center rounded-xl border py-2.5 text-sm font-semibold transition-colors ${
+                    intent === 'seller' ? 'border-brand bg-brand-light text-brand' : 'border-stone-warm text-ink-3 hover:border-ink-4'
+                  }`}
+                >
+                  <Store className="h-4 w-4" /> Seller
+                </button>
+              </div>
+            </div>
+
             {/* Info box */}
             <div className="flex items-start gap-3 p-3.5 bg-brand-light rounded-xl border border-brand/15">
               <div className="h-1.5 w-1.5 rounded-full bg-brand shrink-0 mt-1.5" />
               <p className="text-xs text-ink-2 leading-relaxed">
-                Kamu akan terdaftar sebagai <strong>Buyer</strong>. Untuk berjualan, ajukan permohonan Seller melalui dashboard setelah login.
+                {intent === 'seller' ? (
+                  <>Akunmu akan mulai sebagai <strong>Buyer</strong>. Setelah daftar, kamu akan diarahkan mengisi formulir verifikasi Seller (KTP, selfie, buku tabungan) — statusmu berubah menjadi Seller setelah disetujui Admin.</>
+                ) : (
+                  <>Kamu akan terdaftar sebagai <strong>Buyer</strong>. Untuk berjualan, ajukan permohonan Seller melalui dashboard setelah login.</>
+                )}
               </p>
             </div>
 

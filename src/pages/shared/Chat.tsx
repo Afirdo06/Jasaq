@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-  Send, Paperclip, MoreVertical, ShieldCheck,
+  Send, Paperclip, ShieldCheck,
   Clock, Package, CheckCircle2, User, Search,
-  ChevronLeft, Trash2, Sliders, Briefcase, DollarSign,
-  Calendar, RotateCcw, X, Plus, AlertCircle, MessageSquare, Star,
-  File as FileIcon, Download, HelpCircle, Loader
+  ChevronLeft, Trash2, Briefcase, DollarSign,
+  Calendar, RotateCcw, X, AlertCircle, MessageSquare, Star,
+  File as FileIcon, FileText, Download, HelpCircle, Loader
 } from 'lucide-react';
 // Tanpa AnimatePresence: pembungkusnya berupa <div> biasa tanpa key, sehingga
 // node modal tidak pernah dilepas dan menyisakan overlay tak terlihat yang
@@ -51,7 +51,7 @@ function uraikanGalat(err: any): string {
 function ringkasPesan(teks: string): string {
   if (!teks?.startsWith('[FILE]')) return teks;
   const nama = teks.replace('[FILE]', '').split('|')[1];
-  return `📎 ${nama || 'Berkas'}`;
+  return `Berkas: ${nama || 'lampiran'}`;
 }
 
 // Judul kartu status harus mengikuti tahapan pesanan yang sebenarnya.
@@ -76,7 +76,7 @@ function Avatar({ src, nama, className }: { src?: string | null; nama?: string |
   }
   const inisial = (nama?.trim()?.[0] ?? '?').toUpperCase();
   return (
-    <div className={`${className} bg-brand/10 text-brand grid place-items-center font-black select-none`} aria-hidden="true">
+    <div className={`${className} bg-brand/10 text-brand grid place-items-center font-extrabold select-none`} aria-hidden="true">
       {inisial}
     </div>
   );
@@ -156,6 +156,9 @@ export default function Chat() {
   const [offerDelivery, setOfferDelivery] = useState('');
   const [offerRevisions, setOfferRevisions] = useState('');
   const [offerDesc, setOfferDesc] = useState('');
+  // Menahan klik kedua selama penawaran sedang dikirim. Tanpa ini, menekan
+  // tombol dua kali mengirim dua penawaran untuk percakapan yang sama.
+  const [isSendingOffer, setIsSendingOffer] = useState(false);
 
   // Fetch service to inquire about if present in URL query params
   useEffect(() => {
@@ -535,6 +538,9 @@ export default function Chat() {
       return;
     }
 
+    if (isSendingOffer) return;
+    setIsSendingOffer(true);
+
     try {
       const sent = await chatService.sendMessage(activeChatId, {
         message: 'Saya mengirimkan penawaran khusus.',
@@ -560,6 +566,8 @@ export default function Chat() {
     } catch (err) {
       console.error('Failed to create offer:', err);
       toast.error(uraikanGalat(err));
+    } finally {
+      setIsSendingOffer(false);
     }
   };
 
@@ -634,11 +642,9 @@ export default function Chat() {
     setAcceptingOfferId(messageId);
 
     try {
-      console.log('[handleAcceptOffer] Starting...');
 
       // 1. Find the custom offer message
       const msg = messages[activeChatId]?.find(m => m.id === messageId);
-      console.log('Message found:', msg);
 
       if (!msg || !msg.offer) {
         console.error('Custom offer message not found or missing offer details');
@@ -646,7 +652,6 @@ export default function Chat() {
         return;
       }
 
-      console.log('Offer details:', msg.offer);
 
       // 1b. Atomically claim the offer server-side before doing anything else.
       // This is the real guard against duplicate orders: if this call fails with
@@ -662,7 +667,6 @@ export default function Chat() {
 
       // 2. Get seller info from current chat room
       const chatRoom = rooms.find(r => String(r.id) === activeChatId);
-      console.log('Chat room:', chatRoom);
       
       if (!chatRoom) {
         throw new Error('Chat room not found');
@@ -671,10 +675,8 @@ export default function Chat() {
       // Determine who is the seller (the one who sent the offer)
       const isBuyerMe = String(chatRoom.buyer_id) === String(user?.id);
       const sellerId = isBuyerMe ? chatRoom.seller_id : chatRoom.buyer_id;
-      console.log('Seller ID:', sellerId);
 
       // 3. Find a valid service from seller
-      console.log('Looking for seller services...');
       let serviceId: any = attachedService?.id;
       
       if (!serviceId) {
@@ -695,10 +697,8 @@ export default function Chat() {
         throw new Error('Service ID tidak dapat ditentukan. Pastikan seller memiliki layanan.');
       }
 
-      console.log('Using serviceId:', serviceId);
 
       // 4. Create order with proper error handling
-      console.log('Creating order...');
       let order;
       try {
         order = await orderService.createOrder(
@@ -707,7 +707,6 @@ export default function Chat() {
           Number(msg.offer.price), // price - convert to number
           msg.offer.revisions !== undefined && msg.offer.revisions !== null ? Number(msg.offer.revisions) : undefined
         );
-        console.log('Order created:', order);
       } catch (orderErr: any) {
         console.error('Order creation failed:', JSON.stringify(orderErr, null, 2));
         throw new Error(`Gagal membuat order: ${uraikanGalat(orderErr)}`);
@@ -718,13 +717,11 @@ export default function Chat() {
       }
 
       // 5. Get Midtrans Snap Token for payment
-      console.log('Getting Midtrans token...');
       setIsPaymentProcessing(true);
       
       let transactionResponse;
       try {
         transactionResponse = await paymentService.createTransaction(Number(order.id));
-        console.log('Transaction response:', transactionResponse);
       } catch (payErr: any) {
         console.error('Payment transaction failed:', payErr);
         throw new Error(`Gagal membuat transaksi pembayaran: ${payErr?.message || 'Unknown error'}`);
@@ -732,7 +729,6 @@ export default function Chat() {
       
       const snapToken = (transactionResponse as any)?.snap_token || (transactionResponse as any)?.data?.snap_token;
 
-      console.log('Snap token obtained:', snapToken ? snapToken.substring(0, 20) + '...' : 'none');
       
       if (!snapToken) {
         console.error('No snap token in response:', transactionResponse);
@@ -740,7 +736,6 @@ export default function Chat() {
       }
       
       // 6. Open payment modal
-      console.log('Opening payment modal...');
       setPaymentModal({
         isOpen: true,
         orderId: order.id,
@@ -756,7 +751,6 @@ export default function Chat() {
         )
       }));
 
-      console.log('[handleAcceptOffer] Completed successfully!');
       setIsPaymentProcessing(false);
     } catch (err: any) {
       console.error('[handleAcceptOffer] Error:', err);
@@ -820,11 +814,9 @@ export default function Chat() {
 
         window.snap.pay(paymentModal.snapToken, {
           onSuccess: async (result: any) => {
-            console.log('Payment popup reported success:', result);
             await reconcilePaymentAfterSnap();
           },
           onPending: async (result: any) => {
-            console.log('Payment popup reported pending:', result);
             await reconcilePaymentAfterSnap();
           },
           onError: (result: any) => {
@@ -832,7 +824,6 @@ export default function Chat() {
             toast.error('Pembayaran gagal dilakukan.');
           },
           onClose: () => {
-            console.log('Payment dialog closed');
           }
         });
       }
@@ -850,20 +841,14 @@ export default function Chat() {
         "bg-white border-r border-stone-warm flex flex-col transition-all duration-300",
         activeChatId ? "hidden md:flex w-96" : "w-full md:w-96"
       )}>
-        <div className="p-6 border-b border-surface space-y-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-heading font-black text-ink tracking-tighter">Pesan</h2>
-            <div className="flex gap-2">
-              <button className="p-2 bg-surface rounded-xl text-ink-4 hover:text-brand"><Sliders className="h-4 w-4" /></button>
-              <button className="p-2 bg-surface rounded-xl text-ink-4 hover:text-brand"><Plus className="h-4 w-4" /></button>
-            </div>
-          </div>
+        <div className="p-4 md:p-5 border-b border-stone-warm space-y-4">
+          <h2 className="text-xl font-heading font-extrabold text-ink">Pesan</h2>
           <div className="relative group">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-4 group-focus-within:text-brand transition-colors" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-4 group-focus-within:text-brand transition-colors" />
             <input
               type="text"
-              placeholder="Cari user atau jasa..."
-              className="w-full pl-12 pr-4 py-3 bg-surface rounded-2xl text-xs font-bold border-none focus:ring-2 focus:ring-brand"
+              placeholder="Cari percakapan"
+              className="w-full pl-10 pr-4 py-2.5 bg-surface-2 border border-stone-warm rounded-xl text-sm font-medium text-ink placeholder:text-ink-4 outline-none transition-all focus:bg-white focus:border-brand/50 focus:ring-2 focus:ring-brand/15"
               value={roomSearchQuery}
               onChange={(e) => setRoomSearchQuery(e.target.value)}
             />
@@ -886,24 +871,26 @@ export default function Chat() {
                 key={u.id}
                 onClick={() => setActiveChatId(u.id)}
                 className={clsx(
-                  "p-5 flex items-center gap-4 cursor-pointer transition-all border-b border-surface/50 hover:bg-surface",
-                  activeChatId === u.id && "bg-brand/5 border-r-4 border-r-brand shadow-inner"
+                  "px-4 py-3.5 flex items-center gap-3 cursor-pointer transition-colors border-b border-stone-warm/60 border-l-[3px]",
+                  activeChatId === u.id
+                    ? "bg-brand-light border-l-brand"
+                    : "border-l-transparent hover:bg-surface-2"
                 )}
               >
-                <div className="relative">
-                  <Avatar src={u.avatar} nama={u.name} className="w-14 h-14 rounded-2xl shadow-sm" />
-                  <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-success rounded-full border-4 border-white"></div>
+                <div className="relative shrink-0">
+                  <Avatar src={u.avatar} nama={u.name} className="w-11 h-11 rounded-full" />
+                  <div className="absolute bottom-0 right-0 w-3 h-3 bg-success rounded-full border-2 border-white"></div>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex justify-between items-center mb-1">
-                    <h4 className="font-black text-sm text-ink truncate tracking-tight">{u.name}</h4>
-                    <span className="text-[9px] font-black text-ink-4 uppercase tracking-widest">
+                  <div className="flex justify-between items-baseline gap-2 mb-0.5">
+                    <h4 className="font-bold text-sm text-ink truncate">{u.name}</h4>
+                    <span className="text-[11px] text-ink-4 shrink-0">
                       {lastMsg ? new Date(lastMsg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Baru'}
                     </span>
                   </div>
                   <p className={clsx(
-                    "text-xs truncate font-medium",
-                    activeChatId === u.id ? "text-brand" : "text-ink-3"
+                    "text-xs truncate",
+                    activeChatId === u.id ? "text-ink-2 font-medium" : "text-ink-3"
                   )}>
                     {lastMsg ? ringkasPesan(lastMsg.message) : "Mulai percakapan baru..."}
                   </p>
@@ -921,49 +908,46 @@ export default function Chat() {
       )}>
         {!activeChatId ? (
           <div className="text-center space-y-6 max-w-sm">
-            <div className="w-24 h-24 bg-white rounded-[2.5rem] shadow-2xl flex items-center justify-center mx-auto ring-8 ring-stone-warm">
+            <div className="w-24 h-24 bg-white rounded-2xl shadow-[var(--shadow-strong)] flex items-center justify-center mx-auto ring-4 ring-stone-warm">
               <MessageSquare className="h-10 w-10 text-ink-4" />
             </div>
             <div>
-              <h3 className="text-2xl font-heading font-black text-ink tracking-tighter">Pilih Percakapan</h3>
+              <h3 className="text-2xl font-heading font-extrabold text-ink tracking-tighter">Pilih Percakapan</h3>
               <p className="text-sm text-ink-4 font-medium leading-relaxed mt-2">Pilih salah satu kontak di samping untuk mulai berdiskusi tentang proyek Anda.</p>
             </div>
           </div>
         ) : (
           <>
-            <header className="p-5 border-b border-surface flex items-center justify-between bg-white/80 backdrop-blur-md sticky top-0 z-10">
-              <div className="flex items-center gap-4">
-                <button onClick={() => setActiveChatId(null)} className="md:hidden p-2 hover:bg-stone-warm rounded-xl">
-                  <ChevronLeft className="h-5 w-5 text-ink-2" />
-                </button>
-                <div className="relative">
-                  <Avatar src={recipient?.avatar} nama={recipient?.name} className="w-12 h-12 rounded-xl border border-stone-warm shadow-sm" />
-                  <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-success rounded-full border-2 border-white"></div>
-                </div>
-                <div>
-                  <h3 className="font-heading font-black text-ink leading-none mb-1">{recipient?.name}</h3>
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-success rounded-full animate-pulse"></div>
-                    <p className="text-[10px] font-black text-success uppercase tracking-[0.2em]">Online</p>
-                  </div>
-                </div>
+            <header className="px-3 md:px-5 py-2.5 border-b border-stone-warm flex items-center gap-3 bg-white sticky top-0 z-10">
+              <button
+                onClick={() => setActiveChatId(null)}
+                aria-label="Kembali ke daftar percakapan"
+                className="md:hidden w-11 h-11 -ml-1 flex items-center justify-center shrink-0 hover:bg-surface-2 rounded-xl transition-colors"
+              >
+                <ChevronLeft className="h-5 w-5 text-ink" />
+              </button>
+              <div className="relative shrink-0">
+                <Avatar src={recipient?.avatar} nama={recipient?.name} className="w-10 h-10 rounded-full border border-stone-warm" />
+                <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-success rounded-full border-2 border-white"></div>
               </div>
-              <div className="flex items-center gap-2">
-                <button className="p-3 hover:bg-surface rounded-xl text-ink-4 border border-transparent hover:border-stone-warm transition-all"><Search className="h-5 w-5" /></button>
-                <button className="p-3 hover:bg-surface rounded-xl text-ink-4 border border-transparent hover:border-stone-warm transition-all"><MoreVertical className="h-5 w-5" /></button>
+              <div className="min-w-0">
+                <h3 className="font-heading font-extrabold text-[15px] text-ink leading-tight truncate">{recipient?.name}</h3>
+                <p className="text-[11px] font-medium text-success mt-0.5">Aktif sekarang</p>
               </div>
             </header>
 
             {activeOrder && (
-              <div className="bg-brand/5 border-b border-brand/10 px-8 py-3 flex flex-col md:flex-row items-center justify-between gap-4 shrink-0">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center text-brand">
-                    <Briefcase className="h-5 w-5" />
+              <div className="bg-accent-light border-b border-accent-dark/25 px-4 md:px-5 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-white/70 flex items-center justify-center text-accent-dark shrink-0">
+                    <Briefcase className="h-4.5 w-4.5" />
                   </div>
-                  <div>
-                    <p className="text-[10px] font-black text-brand uppercase tracking-widest">Order Aktif: #{activeOrder.id}</p>
-                    <h4 className="text-xs font-bold text-ink">{activeOrder.serviceTitle}</h4>
-                    <p className="text-xs font-bold text-brand mt-0.5">Rp {activeOrder.price.toLocaleString('id-ID')} • Status: <span className="uppercase font-extrabold">{activeOrder.status}</span></p>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold text-accent-dark tracking-wide">PESANAN #{activeOrder.id}</p>
+                    <h4 className="text-[13px] font-bold text-ink truncate">{activeOrder.serviceTitle}</h4>
+                    <p className="text-[11px] text-ink-2 mt-0.5">
+                      Rp {activeOrder.price.toLocaleString('id-ID')} · <span className="font-semibold">{activeOrder.status}</span>
+                    </p>
                   </div>
                 </div>
 
@@ -972,7 +956,7 @@ export default function Chat() {
                     <button
                       onClick={() => handleStartWork(activeOrder.id)}
                       disabled={memulaiOrderId === activeOrder.id}
-                      className="px-4 py-2 bg-brand hover:bg-brand-dark text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-brand/15 disabled:opacity-60"
+                      className="px-4 py-2 bg-brand hover:bg-brand-dark text-white text-[11px] font-extrabold uppercase tracking-wide rounded-xl transition-all shadow-md shadow-brand/15 disabled:opacity-60"
                     >
                       {memulaiOrderId === activeOrder.id ? 'Memproses...' : 'Mulai Kerjakan'}
                     </button>
@@ -981,14 +965,14 @@ export default function Chat() {
                   {user?.role === 'seller' && activeOrder.status === 'paid' && activeOrder.workStage !== 'delivered' && activeOrder.workStage !== 'not_started' && (
                     <button
                       onClick={() => setDeliveryModal({ isOpen: true, note: '', fileUrl: '', fileName: '', fileSize: 0, isUploading: false })}
-                      className="px-4 py-2 bg-success hover:brightness-90 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-success/15"
+                      className="px-4 py-2 bg-success hover:brightness-90 text-white text-[11px] font-extrabold uppercase tracking-wide rounded-xl transition-all shadow-md shadow-success/15"
                     >
                       {activeOrder.workStage === 'revision_requested' ? 'Kirim Hasil Revisi' : 'Kirim Hasil Pekerjaan'}
                     </button>
                   )}
 
                   {user?.role === 'seller' && activeOrder.status === 'paid' && activeOrder.workStage === 'delivered' && (
-                    <span className="px-4 py-2 bg-stone-warm text-ink-3 text-[10px] font-black uppercase tracking-widest rounded-xl">
+                    <span className="px-4 py-2 bg-stone-warm text-ink-3 text-[11px] font-extrabold uppercase tracking-wide rounded-xl">
                       Menunggu Tinjauan Buyer
                     </span>
                   )}
@@ -996,20 +980,20 @@ export default function Chat() {
                   {user?.role === 'buyer' && activeOrder.status === 'paid' && activeOrder.escrowStatus === 'held' && activeOrder.workStage === 'delivered' && (
                     <button
                       onClick={() => handleReleaseEscrow(activeOrder.id)}
-                      className="px-4 py-2 bg-success text-white text-[10px] font-black uppercase tracking-widest rounded-xl hover:brightness-90 transition-all shadow-md shadow-success/30"
+                      className="px-4 py-2 bg-success text-white text-[11px] font-extrabold uppercase tracking-wide rounded-xl hover:brightness-90 transition-all shadow-md shadow-success/30"
                     >
                       Tinjau Hasil & Putuskan
                     </button>
                   )}
 
                   {user?.role === 'buyer' && activeOrder.status === 'paid' && activeOrder.escrowStatus === 'held' && activeOrder.workStage === 'not_started' && (
-                    <span className="px-4 py-2 bg-stone-warm text-ink-3 text-[10px] font-black uppercase tracking-widest rounded-xl">
+                    <span className="px-4 py-2 bg-stone-warm text-ink-3 text-[11px] font-extrabold uppercase tracking-wide rounded-xl">
                       Menunggu Seller Memulai Pengerjaan
                     </span>
                   )}
 
                   {user?.role === 'buyer' && activeOrder.status === 'paid' && activeOrder.escrowStatus === 'held' && (activeOrder.workStage === 'in_progress' || activeOrder.workStage === 'revision_requested') && (
-                    <span className="px-4 py-2 bg-brand/10 text-brand text-[10px] font-black uppercase tracking-widest rounded-xl">
+                    <span className="px-4 py-2 bg-brand/10 text-brand text-[11px] font-extrabold uppercase tracking-wide rounded-xl">
                       {activeOrder.workStage === 'revision_requested' ? 'Seller Sedang Mengerjakan Revisi' : 'Seller Sedang Mengerjakan'}
                     </span>
                   )}
@@ -1018,7 +1002,7 @@ export default function Chat() {
                     <button
                       onClick={() => handleSyncPaymentStatus(activeOrder.id)}
                       disabled={isSyncingPayment}
-                      className="px-4 py-2 bg-amber-100 text-amber-700 text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-amber-200 transition-all shadow-md disabled:opacity-50"
+                      className="px-4 py-2 bg-amber-100 text-amber-700 text-[11px] font-extrabold uppercase tracking-wide rounded-xl hover:bg-amber-200 transition-all shadow-md disabled:opacity-50"
                       title="Pembayaran belum terverifikasi held di Midtrans. Cek ulang statusnya di sini."
                     >
                       {isSyncingPayment ? 'Mengecek...' : 'Cek Status Pembayaran'}
@@ -1059,10 +1043,10 @@ export default function Chat() {
                       <div className="w-full max-w-sm bg-white rounded-3xl shadow-sm border border-stone-warm overflow-hidden mb-2">
                         <div className="p-6 bg-surface border-b border-stone-warm">
                           <div className="flex items-center justify-between mb-4">
-                            <span className="badge-brand text-[10px] font-black uppercase tracking-widest">Custom Offer</span>
+                            <span className="badge-brand text-[11px] font-extrabold uppercase tracking-wide">Custom Offer</span>
                             <Package className="h-4 w-4 text-brand" />
                           </div>
-                          <h4 className="text-3xl font-heading font-black mb-2 tracking-tight text-ink">
+                          <h4 className="text-3xl font-heading font-extrabold mb-2 tracking-tight text-ink">
                             Rp {(msg.offer as any)?.price?.toLocaleString?.('id-ID') ?? (msg.offer as any)?.price ?? '-'}
                           </h4>
 
@@ -1072,8 +1056,14 @@ export default function Chat() {
                               {(msg.offer as any)?.deliveryTime ?? (msg.offer as any)?.delivery_time ?? '-'} Hari
                             </div>
                             <div className="flex items-center gap-1.5">
-                              {(msg.offer as any)?.revisions ?? (msg.offer as any)?.revisions_limit ?? (msg.offer as any)?.revision_limit ?? null}
-                              {((msg.offer as any)?.revisions ?? (msg.offer as any)?.revisions_limit ?? (msg.offer as any)?.revision_limit ?? null) === null ? 'Unlimited' : 'Perbaikan'}
+                              {(() => {
+                                const revisi =
+                                  (msg.offer as any)?.revisions ??
+                                  (msg.offer as any)?.revisions_limit ??
+                                  (msg.offer as any)?.revision_limit ??
+                                  null;
+                                return revisi === null ? 'Unlimited' : `${revisi} Perbaikan`;
+                              })()}
                             </div>
                           </div>
                         </div>
@@ -1082,31 +1072,31 @@ export default function Chat() {
                           <div className="pt-5 border-t border-stone-warm">
                             {msg.offer?.status === 'pending' ? (
                               isMe ? (
-                                <button disabled className="w-full py-4 bg-stone-warm text-ink-4 rounded-2xl font-black text-sm uppercase tracking-widest">Sent & Pending</button>
+                                <button disabled className="w-full py-4 bg-stone-warm text-ink-4 rounded-2xl font-extrabold text-sm uppercase tracking-wide">Sent & Pending</button>
                               ) : (
                                 <div className="space-y-3">
                                   <button
                                     onClick={() => handleAcceptOffer(msg.id)}
                                     disabled={acceptingOfferId !== null || rejectingOfferId !== null}
-                                    className="w-full py-5 bg-brand text-white rounded-2xl font-black text-lg shadow-xl shadow-brand/20 hover:bg-brand-dark transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+                                    className="w-full py-5 bg-brand text-white rounded-2xl font-extrabold text-lg shadow-xl shadow-brand/20 hover:bg-brand-dark transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
                                   >
                                     {acceptingOfferId === msg.id ? 'Memproses...' : 'Terima & Bayar'}
                                   </button>
                                   <button
                                     onClick={() => handleRejectOffer(msg.id)}
                                     disabled={acceptingOfferId !== null || rejectingOfferId !== null}
-                                    className="w-full py-3 bg-white border border-stone-warm text-ink-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:border-danger hover:text-danger transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+                                    className="w-full py-3 bg-white border border-stone-warm text-ink-3 rounded-2xl font-extrabold text-xs uppercase tracking-wide hover:border-danger hover:text-danger transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
                                   >
                                     {rejectingOfferId === msg.id ? 'Memproses...' : 'Tolak Penawaran'}
                                   </button>
                                 </div>
                               )
                             ) : msg.offer?.status === 'rejected' ? (
-                              <div className="w-full py-4 bg-danger/10 text-danger rounded-2xl font-black text-sm flex items-center justify-center gap-3 uppercase tracking-widest">
+                              <div className="w-full py-4 bg-danger/10 text-danger rounded-2xl font-extrabold text-sm flex items-center justify-center gap-3 uppercase tracking-wide">
                                 <X className="h-5 w-5" /> Penawaran Ditolak
                               </div>
                             ) : (
-                              <div className="w-full py-4 bg-success/10 text-success rounded-2xl font-black text-sm flex items-center justify-center gap-3 uppercase tracking-widest">
+                              <div className="w-full py-4 bg-success/10 text-success rounded-2xl font-extrabold text-sm flex items-center justify-center gap-3 uppercase tracking-wide">
                                 <CheckCircle2 className="h-5 w-5" /> Penawaran Disetujui
                               </div>
                             )}
@@ -1117,12 +1107,12 @@ export default function Chat() {
                       <div className="w-full max-w-sm bg-white rounded-3xl shadow-sm border border-stone-warm overflow-hidden mb-4">
                         <div className="p-6 bg-success/10 border-b border-success/15">
                           <div className="flex items-center justify-between mb-3">
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-success/15 text-success">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-success/15 text-success">
                               Status Pesanan
                             </span>
                             <ShieldCheck className="h-4 w-4 text-success" />
                           </div>
-                          <h4 className="text-lg font-heading font-black mb-1 tracking-tight leading-snug text-ink">
+                          <h4 className="text-lg font-heading font-extrabold mb-1 tracking-tight leading-snug text-ink">
                             {labelTahap(activeOrder).judul}
                           </h4>
                           <p className="text-xs text-ink-3 font-medium">
@@ -1140,13 +1130,13 @@ export default function Chat() {
                                 <div className="space-y-3">
                                   <button
                                     onClick={() => handleReleaseEscrow(activeOrder.id)}
-                                    className="w-full py-4 bg-success hover:brightness-90 text-white rounded-2xl font-black text-xs uppercase tracking-widest transition-all shadow-lg shadow-success/10 active:scale-95 duration-200"
+                                    className="w-full py-4 bg-success hover:brightness-90 text-white rounded-2xl font-extrabold text-xs uppercase tracking-wide transition-all shadow-lg shadow-success/10 active:scale-95 duration-200"
                                   >
                                     Setujui & Rilis Pembayaran
                                   </button>
                                   <button
                                     onClick={() => setConfirmModal({ isOpen: true, orderId: activeOrder.id, step: 'revision_alert' })}
-                                    className="w-full py-4 bg-stone-warm hover:bg-stone-warm text-ink-2 rounded-2xl font-black text-xs uppercase tracking-widest transition-all active:scale-95 duration-200"
+                                    className="w-full py-4 bg-stone-warm hover:bg-stone-warm text-ink-2 rounded-2xl font-extrabold text-xs uppercase tracking-wide transition-all active:scale-95 duration-200"
                                   >
                                     Minta Revisi
                                   </button>
@@ -1166,7 +1156,7 @@ export default function Chat() {
                                   : 'Menunggu penjual mengirim hasil pekerjaan.'}
                               </p>
                             ) : (
-                              <div className="w-full py-4 bg-success/10 text-success rounded-2xl font-black text-xs flex items-center justify-center gap-2.5 uppercase tracking-widest border border-success/15">
+                              <div className="w-full py-4 bg-success/10 text-success rounded-2xl font-extrabold text-xs flex items-center justify-center gap-2.5 uppercase tracking-wide border border-success/15">
                                 <CheckCircle2 className="h-5 w-5 text-success shrink-0" />
                                 Pekerjaan Selesai & Pembayaran Dirilis
                               </div>
@@ -1207,8 +1197,8 @@ export default function Chat() {
                                 <FileIcon className="h-5 w-5" />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className="text-ink text-xs font-black truncate">{name}</p>
-                                <p className="text-ink-4 text-[10px] font-bold mt-0.5 uppercase">
+                                <p className="text-ink text-xs font-extrabold truncate">{name}</p>
+                                <p className="text-ink-4 text-[11px] font-bold mt-0.5 uppercase">
                                   {(size / 1024).toFixed(1)} KB • FILE
                                 </p>
                               </div>
@@ -1235,7 +1225,7 @@ export default function Chat() {
                         {alignRight && <Avatar src={avatarSaya} nama={namaSaya} className="w-9 h-9 rounded-xl border border-stone-warm shadow-sm shrink-0" />}
                       </div>
                     )}
-                    <span className="text-[10px] font-bold text-ink-4 mt-1.5 uppercase tracking-widest px-4">
+                    <span className="text-[11px] font-bold text-ink-4 mt-1.5 uppercase tracking-wide px-4">
                       {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </motion.div>
@@ -1249,7 +1239,7 @@ export default function Chat() {
                   <div className="flex items-center gap-3">
                     <img src={attachedService.thumbnail} loading="lazy" className="w-12 h-12 rounded-xl object-cover border border-stone-warm" />
                     <div>
-                      <p className="text-[10px] font-black text-brand uppercase tracking-widest">Menanyakan Jasa</p>
+                      <p className="text-[11px] font-extrabold text-brand uppercase tracking-wide">Menanyakan Jasa</p>
                       <h4 className="text-xs font-bold text-ink truncate max-w-[200px] md:max-w-md">{attachedService.title}</h4>
                       <p className="text-xs font-bold text-brand mt-0.5">Rp {attachedService.price.toLocaleString('id-ID')}</p>
                     </div>
@@ -1269,7 +1259,7 @@ export default function Chat() {
                           console.error('Failed to send service info:', err);
                         }
                       }}
-                      className="px-4 py-2 bg-brand text-white text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-brand-dark transition-all shadow-md shadow-brand/10"
+                      className="px-4 py-2 bg-brand text-white text-[11px] font-extrabold uppercase tracking-wide rounded-xl hover:bg-brand-dark transition-all shadow-md shadow-brand/10"
                     >
                       Kirim Info Jasa
                     </button>
@@ -1284,29 +1274,29 @@ export default function Chat() {
               )}
 
               {!isOfferModalOpen && user?.role === 'seller' && (
-                <div className="flex items-center gap-3 overflow-x-auto pb-1 no-scrollbar">
+                <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
                   {activeOrder && activeOrder.status === 'paid' && activeOrder.workStage !== 'delivered' && (
                     <button
                       type="button"
                       onClick={() => setDeliveryModal({ isOpen: true, note: '', fileUrl: '', fileName: '', fileSize: 0, isUploading: false })}
-                      className="px-5 py-2.5 bg-success text-white rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 hover:brightness-90 transition-all shadow-lg shadow-success/30 shrink-0"
+                      className="px-3.5 py-2 min-h-11 bg-success text-white rounded-full text-xs font-bold flex items-center gap-1.5 hover:brightness-95 transition-all shrink-0 whitespace-nowrap"
                     >
-                      <CheckCircle2 className="h-4 w-4" /> {activeOrder.workStage === 'revision_requested' ? 'Kirim Hasil Revisi' : 'Kirim Hasil Pekerjaan'}
+                      <CheckCircle2 className="h-3.5 w-3.5" /> {activeOrder.workStage === 'revision_requested' ? 'Kirim Hasil Revisi' : 'Kirim Hasil Pekerjaan'}
                     </button>
                   )}
                   <button
                     onClick={() => setIsOfferModalOpen(true)}
-                    className="px-5 py-2.5 bg-brand text-white rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-brand-dark transition-all shadow-lg shadow-brand/20"
+                    className="px-3.5 py-2 min-h-11 bg-brand-light text-brand border border-brand/30 rounded-full text-xs font-bold flex items-center gap-1.5 hover:bg-brand hover:text-white hover:border-brand transition-all shrink-0 whitespace-nowrap"
                   >
-                    <Package className="h-4 w-4" /> Custom Offer
+                    <Package className="h-3.5 w-3.5" /> Custom Offer
                   </button>
-                  <button className="px-5 py-2.5 bg-surface text-ink-3 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-stone-warm transition-all">
-                    Minta Brief
+                  <button className="px-3.5 py-2 min-h-11 bg-white text-ink-2 border border-stone-warm rounded-full text-xs font-semibold flex items-center gap-1.5 hover:bg-surface-2 transition-all shrink-0 whitespace-nowrap">
+                    <FileText className="h-3.5 w-3.5" /> Minta Brief
                   </button>
                 </div>
               )}
 
-              <form onSubmit={handleSendMessage} className="flex items-center gap-4">
+              <form onSubmit={handleSendMessage} className="flex items-center gap-2">
                 <input
                   type="file"
                   ref={fileInputRef}
@@ -1316,25 +1306,25 @@ export default function Chat() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="p-4 bg-surface rounded-2xl text-ink-4 hover:text-brand hover:bg-brand/5 transition-all"
+                  aria-label="Lampirkan berkas"
+                  className="w-11 h-11 shrink-0 flex items-center justify-center border border-stone-warm rounded-xl text-ink-2 hover:text-brand hover:border-brand/40 hover:bg-brand-light transition-all"
                 >
-                  <Paperclip className="h-6 w-6" />
+                  <Paperclip className="h-[18px] w-[18px]" />
                 </button>
-                <div className="flex-1 group">
-                  <input
-                    type="text"
-                    value={newMessage}
-                    onChange={(e) => setNewMessage(e.target.value)}
-                    placeholder="Tulis pesan untuk membangun kolaborasi..."
-                    className="w-full px-8 py-5 bg-surface border-none rounded-[2.5rem] text-sm font-bold focus:ring-4 focus:ring-brand/10 transition-all"
-                  />
-                </div>
+                <input
+                  type="text"
+                  value={newMessage}
+                  onChange={(e) => setNewMessage(e.target.value)}
+                  placeholder="Tulis pesan..."
+                  className="flex-1 min-w-0 px-4 py-3 bg-surface-2 border border-stone-warm rounded-xl text-sm font-medium text-ink placeholder:text-ink-4 outline-none transition-all focus:bg-white focus:border-brand/50 focus:ring-2 focus:ring-brand/15"
+                />
                 <button
                   type="submit"
                   disabled={!newMessage.trim()}
-                  className="p-5 bg-ink text-white rounded-full shadow-2xl hover:scale-110 active:scale-95 transition-all disabled:opacity-50 disabled:grayscale"
+                  aria-label="Kirim pesan"
+                  className="w-11 h-11 shrink-0 flex items-center justify-center bg-brand text-white rounded-xl shadow-[0_2px_8px_rgba(79,70,229,0.32)] hover:bg-brand-dark active:scale-95 transition-all disabled:opacity-40 disabled:shadow-none"
                 >
-                  <Send className="h-6 w-6" />
+                  <Send className="h-[18px] w-[18px]" />
                 </button>
               </form>
             </div>
@@ -1350,80 +1340,130 @@ export default function Chat() {
               />
               <motion.div
                 initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
-                className="w-full max-w-md bg-white h-full relative z-10 shadow-2xl flex flex-col rounded-l-[3rem]"
+                className="w-full sm:max-w-md bg-white h-full relative z-10 shadow-[var(--shadow-strong)] flex flex-col"
               >
-                <div className="p-10 border-b border-surface flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-brand/10 text-brand rounded-2xl flex items-center justify-center">
-                      <Plus className="h-6 w-6" />
-                    </div>
-                    <h3 className="text-2xl font-heading font-black text-ink tracking-tighter">Penawaran</h3>
+                {/* Judul + tombol tutup (komponen S06 no. 1 dan 2) */}
+                <div className="px-5 py-4 border-b border-stone-warm flex items-center gap-3 shrink-0">
+                  <div className="w-9 h-9 bg-brand-light text-brand rounded-xl flex items-center justify-center shrink-0">
+                    <Package className="h-[18px] w-[18px]" />
                   </div>
-                  <button onClick={() => setIsOfferModalOpen(false)} className="p-3 hover:bg-surface rounded-2xl">
-                    <X className="h-7 w-7 text-ink-4" />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-lg font-heading font-extrabold text-ink leading-tight">Custom Offer</h3>
+                    <p className="text-xs text-ink-3 truncate">Penawaran khusus untuk {recipient?.name}</p>
+                  </div>
+                  <button
+                    onClick={() => setIsOfferModalOpen(false)}
+                    aria-label="Tutup"
+                    className="w-11 h-11 shrink-0 flex items-center justify-center hover:bg-surface-2 rounded-xl transition-colors"
+                  >
+                    <X className="h-5 w-5 text-ink-3" />
                   </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-10 space-y-10 custom-scrollbar">
-                  <div className="space-y-4">
-                    <label className="text-[10px] font-black text-ink-4 uppercase tracking-widest">Detail Pekerjaan</label>
+                <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4 custom-scrollbar">
+                  {/* Form detail pekerjaan (no. 3) */}
+                  <div className="space-y-1.5">
+                    <label htmlFor="offer-desc" className="block text-xs font-semibold text-ink">Detail pekerjaan</label>
                     <textarea
-                      className="w-full p-6 bg-surface rounded-3xl border-none focus:ring-4 focus:ring-brand/10 text-sm min-h-[150px] font-bold"
+                      id="offer-desc"
+                      className="input-field min-h-[104px] resize-y"
                       placeholder="Tulis apa saja yang akan dikerjakan..."
                       value={offerDesc}
                       onChange={(e) => setOfferDesc(e.target.value)}
                     ></textarea>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-4">
-                    <div className="space-y-4">
-                      <label className="text-[10px] font-black text-ink-4 uppercase tracking-widest">Harga (Rp)</label>
+                  {/* Form harga (no. 4) */}
+                  <div className="space-y-1.5">
+                    <label htmlFor="offer-price" className="block text-xs font-semibold text-ink">Harga penawaran</label>
+                    <div className="relative">
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-ink-3 pointer-events-none">Rp</span>
                       <input
+                        id="offer-price"
                         type="number"
+                        inputMode="numeric"
                         min={0}
                         step={1000}
                         placeholder="0"
                         value={offerPrice}
                         onChange={(e) => setOfferPrice(e.target.value)}
-                        className="w-full p-4 bg-surface rounded-2xl border-none focus:ring-4 focus:ring-brand/10 text-base font-black"
+                        className="input-field pl-11 font-bold"
                       />
                     </div>
-                    <div className="space-y-4">
-                      <label className="text-[10px] font-black text-ink-4 uppercase tracking-widest">Waktu (Hari)</label>
+                  </div>
+
+                  {/* Form estimasi waktu (no. 5) dan jumlah revisi (no. 6) */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <label htmlFor="offer-days" className="block text-xs font-semibold text-ink">Estimasi (hari)</label>
                       <input
+                        id="offer-days"
                         type="number"
+                        inputMode="numeric"
                         min={1}
                         step={1}
                         placeholder="1"
                         value={offerDelivery}
                         onChange={(e) => setOfferDelivery(e.target.value)}
-                        className="w-full p-4 bg-surface rounded-2xl border-none focus:ring-4 focus:ring-brand/10 text-base font-black"
+                        className="input-field font-bold"
                       />
                     </div>
-                    <div className="space-y-4">
-                      <label className="text-[10px] font-black text-ink-4 uppercase tracking-widest">Revisi</label>
+                    <div className="space-y-1.5">
+                      <label htmlFor="offer-rev" className="block text-xs font-semibold text-ink">Jumlah revisi</label>
                       <input
+                        id="offer-rev"
                         type="number"
+                        inputMode="numeric"
                         min={0}
                         step={1}
                         placeholder="0"
                         value={offerRevisions}
                         onChange={(e) => setOfferRevisions(e.target.value)}
-                        className="w-full p-4 bg-surface rounded-2xl border-none focus:ring-4 focus:ring-brand/10 text-base font-black"
+                        className="input-field font-bold"
                       />
                     </div>
                   </div>
 
-                  <div className="p-8 bg-ink rounded-[2rem] border border-white/10 flex items-start gap-4">
-                    <AlertCircle className="h-6 w-6 text-brand shrink-0" />
-                    <p className="text-[11px] font-bold text-ink-4 leading-relaxed uppercase tracking-wider">
-                      Escrow JASAQ menjamin keamanan transaksi. Jangan berikan alamat email atau nomor telepon pribadi.
+                  {/* Ringkasan penawaran (no. 7) beserta total harga (8),
+                      estimasi penyelesaian (9), dan jumlah revisi (10).
+                      Keempatnya disyaratkan 3.2.4.16 tetapi sebelumnya tidak ada,
+                      sehingga seller mengirim penawaran tanpa sempat memeriksa
+                      kembali angka yang diketiknya. */}
+                  <div className="bg-brand-light border border-brand/20 rounded-xl p-4">
+                    <p className="eyebrow text-brand mb-3">Ringkasan Penawaran</p>
+                    <div className="flex items-baseline justify-between">
+                      <span className="text-sm text-ink-2">Total harga</span>
+                      <span className="text-xl font-heading font-extrabold text-ink">
+                        {Number(offerPrice) > 0 ? `Rp${Number(offerPrice).toLocaleString('id-ID')}` : '—'}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline justify-between pt-2.5 mt-2.5 border-t border-brand/15">
+                      <span className="text-sm text-ink-2">Estimasi penyelesaian</span>
+                      <span className="text-sm font-bold text-ink">
+                        {Number(offerDelivery) > 0 ? `${Number(offerDelivery)} hari kerja` : '—'}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline justify-between pt-2">
+                      <span className="text-sm text-ink-2">Jumlah revisi</span>
+                      <span className="text-sm font-bold text-ink">
+                        {offerRevisions !== '' && Number(offerRevisions) >= 0 ? `${Number(offerRevisions)} kali` : '—'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2.5 px-1">
+                    <AlertCircle className="h-4 w-4 text-ink-4 shrink-0 mt-0.5" />
+                    <p className="text-[11px] text-ink-4 leading-relaxed">
+                      Harga di atas yang dipakai untuk pesanan, bukan harga jasa. Jangan
+                      membagikan email atau nomor telepon pribadi di dalam chat.
                     </p>
                   </div>
                 </div>
 
-                <div className="p-10 border-t border-surface">
+                {/* Tombol Kirim Penawaran (no. 11) */}
+                <div className="px-5 py-4 border-t border-stone-warm shrink-0">
                   <button
+                    disabled={isSendingOffer}
                     onClick={() => {
                       // isian hanya dikosongkan bila pengiriman berhasil (di handleCreateOffer)
                       handleCreateOffer({
@@ -1433,9 +1473,19 @@ export default function Chat() {
                         description: offerDesc
                       });
                     }}
-                    className="w-full py-6 bg-brand text-white rounded-[2.5rem] font-black text-xl shadow-2xl shadow-brand/20 hover:bg-brand-dark transition-all transform active:scale-95"
+                    className="w-full btn-primary py-3.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    Kirim Sekarang
+                    {isSendingOffer ? (
+                      <>
+                        <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        Mengirim...
+                      </>
+                    ) : (
+                      <>
+                        Kirim Penawaran
+                        <Send className="h-4 w-4" />
+                      </>
+                    )}
                   </button>
                 </div>
               </motion.div>
@@ -1449,7 +1499,7 @@ export default function Chat() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="bg-white rounded-[2.5rem] p-8 max-w-md w-full shadow-2xl space-y-6 relative border border-stone-warm"
+                className="bg-white rounded-2xl p-8 max-w-md w-full shadow-[var(--shadow-strong)] space-y-6 relative border border-stone-warm"
               >
                 <button
                   onClick={() => setIsReviewModalOpen(false)}
@@ -1462,7 +1512,7 @@ export default function Chat() {
                   <div className="w-16 h-16 bg-yellow-50 rounded-2xl flex items-center justify-center text-yellow-500 mx-auto">
                     <Star className="h-8 w-8 fill-current" />
                   </div>
-                  <h3 className="text-2xl font-heading font-black text-ink tracking-tighter">Berikan Ulasan Anda</h3>
+                  <h3 className="text-2xl font-heading font-extrabold text-ink tracking-tighter">Berikan Ulasan Anda</h3>
                   <p className="text-xs text-ink-4 font-medium">Bantu seller meningkatkan kualitas pekerjaannya dengan memberikan rating dan masukan jujur.</p>
                 </div>
 
@@ -1488,7 +1538,7 @@ export default function Chat() {
 
                   {/* Comment Box */}
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-ink-4 uppercase tracking-widest">Komentar / Ulasan</label>
+                    <label className="text-[11px] font-extrabold text-ink-4 uppercase tracking-wide">Komentar / Ulasan</label>
                     <textarea
                       rows={4}
                       value={comment}
@@ -1502,7 +1552,7 @@ export default function Chat() {
                   <button
                     type="submit"
                     disabled={isSubmittingReview}
-                    className="w-full py-4 bg-brand hover:bg-brand-dark text-white rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl shadow-brand/20 transition-all active:scale-95 disabled:opacity-50"
+                    className="w-full py-4 bg-brand hover:bg-brand-dark text-white rounded-2xl font-extrabold text-sm uppercase tracking-wide shadow-xl shadow-brand/20 transition-all active:scale-95 disabled:opacity-50"
                   >
                     {isSubmittingReview ? 'Mengirim...' : 'Kirim Ulasan'}
                   </button>
@@ -1518,7 +1568,7 @@ export default function Chat() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="bg-white rounded-[2.5rem] p-10 max-w-md w-full shadow-2xl space-y-8 relative border border-stone-warm/50 text-center"
+                className="bg-white rounded-2xl p-10 max-w-md w-full shadow-[var(--shadow-strong)] space-y-8 relative border border-stone-warm/50 text-center"
               >
                 <button
                   onClick={() => setConfirmModal({ isOpen: false, orderId: '', step: 'satisfaction' })}
@@ -1533,7 +1583,7 @@ export default function Chat() {
                       <HelpCircle className="h-8 w-8" />
                     </div>
                     <div className="space-y-2">
-                      <h3 className="text-2xl font-heading font-black text-ink tracking-tighter">Konfirmasi Pekerjaan</h3>
+                      <h3 className="text-2xl font-heading font-extrabold text-ink tracking-tighter">Konfirmasi Pekerjaan</h3>
                       <p className="text-sm font-medium text-ink-3 leading-relaxed">
                         Apakah hasil pekerjaan dari Seller telah sesuai dengan yang Anda harapkan dan sesuai pesanan?
                       </p>
@@ -1541,13 +1591,13 @@ export default function Chat() {
                     <div className="grid grid-cols-2 gap-4 pt-2">
                       <button
                         onClick={() => setConfirmModal(prev => ({ ...prev, step: 'final_confirm' }))}
-                        className="py-4 bg-success hover:brightness-90 text-white rounded-2xl font-black text-sm uppercase tracking-widest transition-all shadow-lg shadow-success/15 hover:scale-105 active:scale-95 duration-200"
+                        className="py-4 bg-success hover:brightness-90 text-white rounded-2xl font-extrabold text-sm uppercase tracking-wide transition-all shadow-lg shadow-success/15 hover:scale-105 active:scale-95 duration-200"
                       >
                         Ya, Sesuai
                       </button>
                       <button
                         onClick={() => setConfirmModal(prev => ({ ...prev, step: 'revision_alert' }))}
-                        className="py-4 bg-stone-warm hover:bg-stone-warm text-ink-2 rounded-2xl font-black text-sm uppercase tracking-widest transition-all hover:scale-105 active:scale-95 duration-200"
+                        className="py-4 bg-stone-warm hover:bg-stone-warm text-ink-2 rounded-2xl font-extrabold text-sm uppercase tracking-wide transition-all hover:scale-105 active:scale-95 duration-200"
                       >
                         Tidak Sesuai
                       </button>
@@ -1561,7 +1611,7 @@ export default function Chat() {
                       <ShieldCheck className="h-8 w-8" />
                     </div>
                     <div className="space-y-2">
-                      <h3 className="text-2xl font-heading font-black text-ink tracking-tighter">Rilis Pembayaran</h3>
+                      <h3 className="text-2xl font-heading font-extrabold text-ink tracking-tighter">Rilis Pembayaran</h3>
                       <p className="text-sm font-medium text-ink-3 leading-relaxed">
                         Anda akan menyetujui penyelesaian proyek ini dan melepaskan pembayaran penuh ke Seller. Tindakan ini tidak dapat dibatalkan.
                       </p>
@@ -1570,13 +1620,13 @@ export default function Chat() {
                       <button
                         disabled={isReleasing}
                         onClick={executeReleaseEscrow}
-                        className="py-4 bg-success hover:brightness-90 text-white rounded-2xl font-black text-sm uppercase tracking-widest transition-all shadow-lg shadow-success/15 disabled:opacity-50 hover:scale-105 active:scale-95 duration-200"
+                        className="py-4 bg-success hover:brightness-90 text-white rounded-2xl font-extrabold text-sm uppercase tracking-wide transition-all shadow-lg shadow-success/15 disabled:opacity-50 hover:scale-105 active:scale-95 duration-200"
                       >
                         {isReleasing ? 'Memproses...' : 'Ya, Rilis'}
                       </button>
                       <button
                         onClick={() => setConfirmModal({ isOpen: false, orderId: '', step: 'satisfaction' })}
-                        className="py-4 bg-stone-warm hover:bg-stone-warm text-ink-2 rounded-2xl font-black text-sm uppercase tracking-widest transition-all hover:scale-105 active:scale-95 duration-200"
+                        className="py-4 bg-stone-warm hover:bg-stone-warm text-ink-2 rounded-2xl font-extrabold text-sm uppercase tracking-wide transition-all hover:scale-105 active:scale-95 duration-200"
                       >
                         Batal
                       </button>
@@ -1590,7 +1640,7 @@ export default function Chat() {
                       <AlertCircle className="h-8 w-8" />
                     </div>
                     <div className="space-y-2 text-center">
-                      <h3 className="text-2xl font-heading font-black text-ink tracking-tighter">Ajukan Revisi Kerja</h3>
+                      <h3 className="text-2xl font-heading font-extrabold text-ink tracking-tighter">Ajukan Revisi Kerja</h3>
                       <p className="text-sm font-medium text-ink-3 leading-relaxed">
                         Dana Anda tetap aman di Escrow JASAQ. Jelaskan bagian mana yang perlu disesuaikan Seller.
                       </p>
@@ -1612,14 +1662,14 @@ export default function Chat() {
                     <div className="flex gap-3">
                       <button
                         onClick={() => { setConfirmModal({ isOpen: false, orderId: '', step: 'satisfaction' }); setRevisionNote(''); }}
-                        className="flex-1 py-4 bg-stone-warm hover:bg-stone-warm text-ink-2 rounded-2xl font-black text-sm uppercase tracking-widest transition-all"
+                        className="flex-1 py-4 bg-stone-warm hover:bg-stone-warm text-ink-2 rounded-2xl font-extrabold text-sm uppercase tracking-wide transition-all"
                       >
                         Batal
                       </button>
                       <button
                         disabled={isRequestingRevision || !revisionNote.trim()}
                         onClick={handleSubmitRevisionRequest}
-                        className="flex-1 py-4 bg-brand hover:bg-brand-dark text-white rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl shadow-brand/20 transition-all disabled:opacity-50"
+                        className="flex-1 py-4 bg-brand hover:bg-brand-dark text-white rounded-2xl font-extrabold text-sm uppercase tracking-wide shadow-xl shadow-brand/20 transition-all disabled:opacity-50"
                       >
                         {isRequestingRevision ? 'Mengirim...' : 'Kirim Permintaan'}
                       </button>
@@ -1637,7 +1687,7 @@ export default function Chat() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="bg-white rounded-[2.5rem] p-8 max-w-md w-full shadow-2xl space-y-6 relative border border-stone-warm/50"
+                className="bg-white rounded-2xl p-8 max-w-md w-full shadow-[var(--shadow-strong)] space-y-6 relative border border-stone-warm/50"
               >
                 <button
                   onClick={() => setDeliveryModal({ isOpen: false, note: '', fileUrl: '', fileName: '', fileSize: 0, isUploading: false })}
@@ -1647,7 +1697,7 @@ export default function Chat() {
                 </button>
 
                 <div className="space-y-2">
-                  <h3 className="text-xl font-heading font-black text-ink tracking-tight">
+                  <h3 className="text-xl font-heading font-extrabold text-ink tracking-tight">
                     {activeOrder?.workStage === 'revision_requested' ? 'Kirim Hasil Revisi' : 'Kirim Hasil Pekerjaan'}
                   </h3>
                   <p className="text-sm font-medium text-ink-3 leading-relaxed">
@@ -1655,7 +1705,7 @@ export default function Chat() {
                   </p>
                   {activeOrder?.workStage === 'revision_requested' && activeOrder?.revisionNote && (
                     <div className="p-3 bg-amber-50 border border-amber-100 rounded-2xl text-xs text-amber-800 font-medium">
-                      <span className="font-black uppercase tracking-wider block mb-1">Permintaan revisi Buyer:</span>
+                      <span className="font-extrabold uppercase tracking-wider block mb-1">Permintaan revisi Buyer:</span>
                       {activeOrder.revisionNote}
                     </div>
                   )}
@@ -1670,7 +1720,7 @@ export default function Chat() {
                 />
 
                 <div>
-                  <label className="text-[10px] font-black text-ink-4 uppercase tracking-widest">Lampiran (opsional)</label>
+                  <label className="text-[11px] font-extrabold text-ink-4 uppercase tracking-wide">Lampiran (opsional)</label>
                   <input
                     type="file"
                     onChange={handleDeliveryFileChange}
@@ -1686,14 +1736,14 @@ export default function Chat() {
                 <div className="flex gap-3 pt-2">
                   <button
                     onClick={() => setDeliveryModal({ isOpen: false, note: '', fileUrl: '', fileName: '', fileSize: 0, isUploading: false })}
-                    className="flex-1 py-4 bg-stone-warm hover:bg-stone-warm text-ink-2 rounded-2xl font-black text-xs uppercase tracking-wider transition-all"
+                    className="flex-1 py-4 bg-stone-warm hover:bg-stone-warm text-ink-2 rounded-2xl font-extrabold text-xs uppercase tracking-wider transition-all"
                   >
                     Batal
                   </button>
                   <button
                     disabled={isDelivering || deliveryModal.isUploading || !deliveryModal.note.trim()}
                     onClick={handleSubmitDelivery}
-                    className="flex-1 py-4 bg-brand hover:bg-brand-dark text-white rounded-2xl font-black text-xs uppercase tracking-wider shadow-lg shadow-brand/10 transition-all disabled:opacity-50"
+                    className="flex-1 py-4 bg-brand hover:bg-brand-dark text-white rounded-2xl font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-brand/10 transition-all disabled:opacity-50"
                   >
                     {isDelivering ? 'Mengirim...' : 'Kirim'}
                   </button>
@@ -1709,14 +1759,14 @@ export default function Chat() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="bg-white rounded-[2.5rem] p-10 max-w-md w-full shadow-2xl space-y-8 relative border border-stone-warm/50 text-center"
+                className="bg-white rounded-2xl p-10 max-w-md w-full shadow-[var(--shadow-strong)] space-y-8 relative border border-stone-warm/50 text-center"
               >
                 <div className="space-y-6">
                   <div className="w-20 h-20 bg-success/10 text-success rounded-full flex items-center justify-center mx-auto shadow-lg shadow-success/80 animate-bounce">
                     <CheckCircle2 className="h-10 w-10 fill-current text-white bg-success rounded-full" />
                   </div>
                   <div className="space-y-3">
-                    <h3 className="text-2xl font-heading font-black text-ink tracking-tighter">Ulasan Terkirim!</h3>
+                    <h3 className="text-2xl font-heading font-extrabold text-ink tracking-tighter">Ulasan Terkirim!</h3>
                     <p className="text-sm font-medium text-ink-3 leading-relaxed px-4">
                       Terima kasih atas ulasan Anda! Kontribusi Anda sangat berharga bagi peningkatan kualitas Seller di platform JASAQ.
                     </p>
@@ -1724,7 +1774,7 @@ export default function Chat() {
                   <div className="pt-2">
                     <button
                       onClick={() => setIsReviewSuccessOpen(false)}
-                      className="w-full py-4 bg-success hover:brightness-90 text-white rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl shadow-success/30 transition-all hover:scale-[1.02] active:scale-98 duration-200"
+                      className="w-full py-4 bg-success hover:brightness-90 text-white rounded-2xl font-extrabold text-sm uppercase tracking-wide shadow-xl shadow-success/30 transition-all hover:scale-[1.02] active:scale-98 duration-200"
                     >
                       Selesai
                     </button>
@@ -1741,14 +1791,14 @@ export default function Chat() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="bg-white rounded-[2.5rem] p-10 max-w-md w-full shadow-2xl space-y-8 relative border border-stone-warm/50 text-center"
+                className="bg-white rounded-2xl p-10 max-w-md w-full shadow-[var(--shadow-strong)] space-y-8 relative border border-stone-warm/50 text-center"
               >
                 <div className="space-y-6">
                   <div className="w-20 h-20 bg-success/10 text-success rounded-full flex items-center justify-center mx-auto shadow-lg shadow-success/80 animate-bounce">
                     <CheckCircle2 className="h-10 w-10 fill-current text-white bg-success rounded-full" />
                   </div>
                   <div className="space-y-3">
-                    <h3 className="text-2xl font-heading font-black text-ink tracking-tighter">Hasil Pekerjaan Terkirim!</h3>
+                    <h3 className="text-2xl font-heading font-extrabold text-ink tracking-tighter">Hasil Pekerjaan Terkirim!</h3>
                     <p className="text-sm font-medium text-ink-3 leading-relaxed px-4">
                       Buyer telah menerima notifikasi dan dapat meninjau hasil pekerjaan Anda untuk melanjutkan ke persetujuan atau permintaan revisi.
                     </p>
@@ -1756,7 +1806,7 @@ export default function Chat() {
                   <div className="pt-2">
                     <button
                       onClick={() => setIsCompletionSuccessOpen(false)}
-                      className="w-full py-4 bg-success hover:brightness-90 text-white rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl shadow-success/30 transition-all hover:scale-[1.02] active:scale-98 duration-200"
+                      className="w-full py-4 bg-success hover:brightness-90 text-white rounded-2xl font-extrabold text-sm uppercase tracking-wide shadow-xl shadow-success/30 transition-all hover:scale-[1.02] active:scale-98 duration-200"
                     >
                       Selesai
                     </button>
@@ -1773,10 +1823,10 @@ export default function Chat() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="bg-white rounded-[2.5rem] p-8 max-w-md w-full shadow-2xl space-y-6 relative border border-stone-warm/50"
+                className="bg-white rounded-2xl p-8 max-w-md w-full shadow-[var(--shadow-strong)] space-y-6 relative border border-stone-warm/50"
               >
                 <div>
-                  <h3 className="text-2xl font-heading font-black text-ink tracking-tighter">
+                  <h3 className="text-2xl font-heading font-extrabold text-ink tracking-tighter">
                     Proses Pembayaran
                   </h3>
                   <p className="text-sm text-ink-3 mt-2">
@@ -1791,16 +1841,10 @@ export default function Chat() {
                       Rp {paymentModal.amount.toLocaleString('id-ID')}
                     </span>
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-ink-3">Biaya Platform (5%)</span>
-                    <span className="font-bold text-ink">
-                      Rp {(paymentModal.amount * 0.05).toLocaleString('id-ID')}
-                    </span>
-                  </div>
                   <div className="pt-2 border-t border-stone-warm flex justify-between">
                     <span className="font-bold text-ink">Total</span>
-                    <span className="font-black text-brand text-lg">
-                      Rp {(paymentModal.amount * 1.05).toLocaleString('id-ID')}
+                    <span className="font-extrabold text-brand text-lg">
+                      Rp {paymentModal.amount.toLocaleString('id-ID')}
                     </span>
                   </div>
                 </div>
@@ -1808,9 +1852,9 @@ export default function Chat() {
                 <div className="bg-surface p-4 rounded-2xl border border-stone-warm space-y-3">
                   <div className="flex items-center gap-3 text-success">
                     <ShieldCheck className="h-5 w-5 shrink-0" />
-                    <span className="text-[10px] font-black uppercase tracking-widest">Aman & Terpercaya</span>
+                    <span className="text-[11px] font-extrabold uppercase tracking-wide">Aman & Terpercaya</span>
                   </div>
-                  <p className="text-[10px] text-ink-3 leading-normal">
+                  <p className="text-[11px] text-ink-3 leading-normal">
                     Dana Anda aman di Escrow JASAQ. Pembayaran hanya akan diteruskan ke penjual setelah Anda mengonfirmasi hasil pekerjaan.
                   </p>
                 </div>

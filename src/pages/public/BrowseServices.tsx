@@ -199,7 +199,7 @@ export default function BrowseServices() {
                 <SlidersHorizontal className="h-4 w-4" />
                 Filter
                 {activeFilterCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-brand text-white text-[10px] font-bold flex items-center justify-center">
+                  <span className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-brand text-white text-[11px] font-bold flex items-center justify-center">
                     {activeFilterCount}
                   </span>
                 )}
@@ -279,7 +279,7 @@ export default function BrowseServices() {
                   <div className="space-y-3">
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="text-[10px] font-semibold text-ink-4 uppercase tracking-wider mb-1 block">Min</label>
+                        <label className="text-[11px] font-semibold text-ink-4 uppercase tracking-wider mb-1 block">Min</label>
                         <input
                           type="text"
                           placeholder="Rp 0"
@@ -289,7 +289,7 @@ export default function BrowseServices() {
                         />
                       </div>
                       <div>
-                        <label className="text-[10px] font-semibold text-ink-4 uppercase tracking-wider mb-1 block">Max</label>
+                        <label className="text-[11px] font-semibold text-ink-4 uppercase tracking-wider mb-1 block">Max</label>
                         <input
                           type="text"
                           placeholder="Rp 10jt"

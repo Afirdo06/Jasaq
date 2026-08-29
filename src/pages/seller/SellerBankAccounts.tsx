@@ -140,7 +140,7 @@ export default function SellerBankAccounts() {
         </div>
         <button
           onClick={bukaTambah}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-brand text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-brand-dark transition-all active:scale-95"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-brand text-white rounded-2xl font-extrabold text-xs uppercase tracking-wide hover:bg-brand-dark transition-all active:scale-95"
         >
           <Plus className="h-4 w-4" /> Tambah
         </button>
@@ -162,14 +162,14 @@ export default function SellerBankAccounts() {
             <div key={a.id} className="p-4 rounded-2xl border border-stone-warm hover:bg-surface transition-colors">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-xs font-black text-ink-3 uppercase tracking-wider">{a.bank_name}</p>
+                  <p className="text-xs font-extrabold text-ink-3 uppercase tracking-wider">{a.bank_name}</p>
                   <p className="text-sm font-bold text-ink mt-1">{a.account_holder_name ?? ''}</p>
                   <p className="text-xs text-ink-3 mt-1">
                     No. Rekening: <span className="font-mono font-bold">{a.account_number}</span>
                   </p>
                 </div>
                 {a.is_primary ? (
-                  <div className="px-3 py-1 rounded-xl bg-success/10 text-success text-[10px] font-black uppercase tracking-widest flex items-center gap-1 shrink-0">
+                  <div className="px-3 py-1 rounded-xl bg-success/10 text-success text-[11px] font-extrabold uppercase tracking-wide flex items-center gap-1 shrink-0">
                     <Check className="h-3 w-3" /> Utama
                   </div>
                 ) : null}
@@ -180,7 +180,7 @@ export default function SellerBankAccounts() {
                   <button
                     onClick={() => jadikanUtama(a)}
                     disabled={busyId === a.id}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-warm text-ink-2 text-[10px] font-black uppercase tracking-widest hover:border-brand hover:text-brand transition-all active:scale-95 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-warm text-ink-2 text-[11px] font-extrabold uppercase tracking-wide hover:border-brand hover:text-brand transition-all active:scale-95 disabled:opacity-50"
                   >
                     <Star className="h-3 w-3" /> Jadikan Utama
                   </button>
@@ -188,14 +188,14 @@ export default function SellerBankAccounts() {
                 <button
                   onClick={() => bukaUbah(a)}
                   disabled={busyId === a.id}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-warm text-ink-2 text-[10px] font-black uppercase tracking-widest hover:border-brand hover:text-brand transition-all active:scale-95 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-warm text-ink-2 text-[11px] font-extrabold uppercase tracking-wide hover:border-brand hover:text-brand transition-all active:scale-95 disabled:opacity-50"
                 >
                   <Pencil className="h-3 w-3" /> Ubah
                 </button>
                 <button
                   onClick={() => hapus(a)}
                   disabled={busyId === a.id}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-warm text-ink-3 text-[10px] font-black uppercase tracking-widest hover:border-danger hover:text-danger transition-all active:scale-95 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-warm text-ink-3 text-[11px] font-extrabold uppercase tracking-wide hover:border-danger hover:text-danger transition-all active:scale-95 disabled:opacity-50"
                 >
                   <Trash2 className="h-3 w-3" /> Hapus
                 </button>
@@ -220,7 +220,7 @@ export default function SellerBankAccounts() {
             className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-stone-warm overflow-hidden"
           >
               <div className="flex items-center justify-between p-6 border-b border-stone-warm">
-                <h4 className="font-heading font-black text-ink">
+                <h4 className="font-heading font-extrabold text-ink">
                   {editing ? 'Ubah Rekening Bank' : 'Tambah Rekening Bank'}
                 </h4>
                 <button
@@ -233,7 +233,7 @@ export default function SellerBankAccounts() {
 
               <div className="p-6 space-y-4">
                 <div>
-                  <label className="text-[10px] font-black text-ink-3 uppercase tracking-widest">Nama Bank</label>
+                  <label className="text-[11px] font-extrabold text-ink-3 uppercase tracking-wide">Nama Bank</label>
                   <input
                     value={form.bank_name}
                     onChange={(e) => setForm({ ...form, bank_name: e.target.value })}
@@ -242,7 +242,7 @@ export default function SellerBankAccounts() {
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-ink-3 uppercase tracking-widest">Nomor Rekening</label>
+                  <label className="text-[11px] font-extrabold text-ink-3 uppercase tracking-wide">Nomor Rekening</label>
                   <input
                     value={form.account_number}
                     onChange={(e) => setForm({ ...form, account_number: e.target.value.replace(/[^0-9]/g, '') })}
@@ -252,7 +252,7 @@ export default function SellerBankAccounts() {
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-ink-3 uppercase tracking-widest">Nama Pemilik Rekening</label>
+                  <label className="text-[11px] font-extrabold text-ink-3 uppercase tracking-wide">Nama Pemilik Rekening</label>
                   <input
                     value={form.account_holder_name}
                     onChange={(e) => setForm({ ...form, account_holder_name: e.target.value })}
@@ -269,14 +269,14 @@ export default function SellerBankAccounts() {
                 <button
                   onClick={() => setModalOpen(false)}
                   disabled={saving}
-                  className="flex-1 py-3.5 rounded-2xl border border-stone-warm text-ink-2 font-black text-xs uppercase tracking-widest hover:bg-surface transition-all active:scale-95 disabled:opacity-50"
+                  className="flex-1 py-3.5 rounded-2xl border border-stone-warm text-ink-2 font-extrabold text-xs uppercase tracking-wide hover:bg-surface transition-all active:scale-95 disabled:opacity-50"
                 >
                   Batal
                 </button>
                 <button
                   onClick={simpan}
                   disabled={saving}
-                  className="flex-1 py-3.5 rounded-2xl bg-brand text-white font-black text-xs uppercase tracking-widest hover:bg-brand-dark transition-all active:scale-95 disabled:opacity-60"
+                  className="flex-1 py-3.5 rounded-2xl bg-brand text-white font-extrabold text-xs uppercase tracking-wide hover:bg-brand-dark transition-all active:scale-95 disabled:opacity-60"
                 >
                   {saving ? 'Menyimpan...' : 'Simpan'}
                 </button>

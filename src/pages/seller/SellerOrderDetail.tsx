@@ -17,7 +17,7 @@ function StatusBadge({ status }: { status: string }) {
     cancelled: 'bg-red-50 text-red-600',
   };
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${styles[s] || 'bg-surface-2 text-ink-3'}`}>
+    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider ${styles[s] || 'bg-surface-2 text-ink-3'}`}>
       {status}
     </span>
   );
@@ -254,7 +254,7 @@ export default function SellerOrderDetail() {
                     <button
                       onClick={handleStartWork}
                       disabled={sedangMemulai}
-                      className="px-5 py-3 bg-brand hover:bg-brand-dark text-white rounded-2xl font-black text-xs uppercase tracking-widest transition-all active:scale-95 disabled:opacity-60"
+                      className="px-5 py-3 bg-brand hover:bg-brand-dark text-white rounded-2xl font-extrabold text-xs uppercase tracking-wide transition-all active:scale-95 disabled:opacity-60"
                     >
                       {sedangMemulai ? 'Memproses...' : 'Mulai Kerjakan'}
                     </button>

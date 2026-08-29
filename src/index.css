@@ -125,6 +125,22 @@
     letter-spacing: -0.025em;
   }
   
+  /* Menyembunyikan batang gulir pada baris yang digeser mendatar (rail kategori,
+     tab navigasi mobile, deretan tombol aksi chat). Ketiga nama kelas ini sudah
+     terlanjur dipakai di beberapa komponen tetapi belum pernah didefinisikan,
+     sehingga batang gulirnya tetap muncul. */
+  .no-scrollbar,
+  .scrollbar-hide,
+  .custom-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar,
+  .scrollbar-hide::-webkit-scrollbar,
+  .custom-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Tag/chip style */
   .tag {
     @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide;

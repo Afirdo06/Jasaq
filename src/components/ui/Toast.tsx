@@ -58,7 +58,7 @@ export default function ToastContainer() {
       {toasts.map(t => (
         <div
           key={t.id}
-          className="pointer-events-auto flex items-start gap-3 bg-white border border-stone-200 rounded-2xl shadow-2xl shadow-black/10 px-4 py-3.5 min-w-[280px] max-w-[360px] animate-in slide-in-from-bottom-4 fade-in duration-300"
+          className="pointer-events-auto flex items-start gap-3 bg-white border border-stone-200 rounded-2xl shadow-[var(--shadow-strong)] shadow-black/10 px-4 py-3.5 min-w-[280px] max-w-[360px] animate-in slide-in-from-bottom-4 fade-in duration-300"
         >
           {icons[t.type]}
           <p className="flex-1 text-sm font-medium text-stone-800 leading-snug">{t.message}</p>
