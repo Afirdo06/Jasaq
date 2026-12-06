@@ -2,7 +2,8 @@
  * Satu-satunya tempat alamat backend ditentukan.
  *
  * Nilainya diambil dari VITE_API_ORIGIN saat build. Bila tidak disetel,
- * jatuh ke localhost:8000 sehingga pengembangan lokal berjalan seperti biasa.
+ * dipakai http://api.jasaq.my.id (alamat hosting). Untuk pengembangan lokal,
+ * setel VITE_API_ORIGIN=http://localhost:8000 di .env.local.
  * Untuk hosting satu domain, setel VITE_API_ORIGIN kosong agar permintaan
  * memakai jalur relatif (/api dan /sanctum/csrf-cookie).
  */
