@@ -491,10 +491,10 @@ i < Math.ceil(displayedAvgRating) ? 'fill-amber-400 text-amber-400' : 'text-ston
                       className="w-full btn-primary py-3.5 text-sm"
                     >
                       <MessageCircle className="h-4 w-4" />
-                      Chat Seller untuk Memesan
+                      Hubungi Penjual untuk Memesan
                     </button>
                     <p className="text-center text-xs text-ink-4">
-                      Bahas kebutuhanmu dengan seller dulu. Pembayaran dilakukan setelah kamu menyetujui penawarannya.
+                      Bahas kebutuhanmu dengan penjual dulu. Pembayaran dilakukan setelah kamu menyetujui penawarannya.
                     </p>
                   </div>
                 )}
@@ -502,7 +502,7 @@ i < Math.ceil(displayedAvgRating) ? 'fill-amber-400 text-amber-400' : 'text-ston
                 {!user && (
                   <p className="text-center text-xs text-ink-4">
                     <Link to="/login" className="text-brand font-semibold hover:underline">Masuk</Link>
-                    {' '}terlebih dahulu untuk chat dengan seller.
+                    {' '}terlebih dahulu untuk menghubungi penjual.
                   </p>
                 )}
 
