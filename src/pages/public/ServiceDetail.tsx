@@ -477,22 +477,9 @@ i < Math.ceil(displayedAvgRating) ? 'fill-amber-400 text-amber-400' : 'text-ston
                     Ini Jasa Anda — Kelola di Sini
                   </Link>
                 ) : (
-                  /* Dua tombol terpisah sesuai komponen no. 8 (Chat Seller) dan
-                     no. 9 (Pesan Jasa) pada Perancangan Antarmuka 3.2.4.4. */
+                  /* Jasa tidak dipesan langsung: buyer chat seller lebih dulu untuk
+                     membahas kebutuhan, lalu menyetujui penawaran seller sebelum bayar. */
                   <div className="space-y-2.5">
-                    <button
-                      onClick={() => {
-                        if (!user) {
-                          navigate('/login');
-                          return;
-                        }
-                        navigate(`/checkout/${service.id}`);
-                      }}
-                      className="w-full btn-primary py-3.5 text-sm"
-                    >
-                      <Package className="h-4 w-4" />
-                      Pesan Jasa
-                    </button>
                     <button
                       onClick={() => {
                         if (!user) {
@@ -501,18 +488,21 @@ i < Math.ceil(displayedAvgRating) ? 'fill-amber-400 text-amber-400' : 'text-ston
                         }
                         navigate(`/chat/${seller?.id}?serviceId=${service.id}`);
                       }}
-                      className="w-full btn-secondary py-3.5 text-sm"
+                      className="w-full btn-primary py-3.5 text-sm"
                     >
                       <MessageCircle className="h-4 w-4" />
-                      Chat Seller
+                      Chat Seller untuk Memesan
                     </button>
+                    <p className="text-center text-xs text-ink-4">
+                      Bahas kebutuhanmu dengan seller dulu. Pembayaran dilakukan setelah kamu menyetujui penawarannya.
+                    </p>
                   </div>
                 )}
 
                 {!user && (
                   <p className="text-center text-xs text-ink-4">
                     <Link to="/login" className="text-brand font-semibold hover:underline">Masuk</Link>
-                    {' '}terlebih dahulu untuk memesan.
+                    {' '}terlebih dahulu untuk chat dengan seller.
                   </p>
                 )}
 
